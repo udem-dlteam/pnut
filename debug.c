@@ -335,6 +335,10 @@ void print_tok_type(int tok) {
 
   else if (tok == IDENTIFIER)       putstr("identifier");
   else if (tok == INTEGER)          putstr("integer");
+#ifdef PARSE_NUMERIC_LITERAL_WITH_BASE
+  else if (tok == INTEGER_HEX)      putstr("integer_hex");
+  else if (tok == INTEGER_OCT)      putstr("integer_oct");
+#endif
 #ifdef PARSE_NUMERIC_LITERAL_SUFFIX
   else if (tok == INTEGER_L)        putstr("integer_l");
   else if (tok == INTEGER_LL)       putstr("integer_ll");
