@@ -3401,8 +3401,6 @@ void codegen_statement(ast node) {
       fatal_error("case outside of switch");
     }
 
-#endif
-
   } else if (op == DEFAULT_KW) {
 
     binding = cgc_lookup_enclosing_switch(cgc_locals);
@@ -3415,6 +3413,8 @@ void codegen_statement(ast node) {
     } else {
       fatal_error("default outside of switch");
     }
+
+#endif
 
   } else if (op == BREAK_KW) {
 

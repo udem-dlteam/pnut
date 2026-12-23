@@ -656,7 +656,9 @@ enum TOKEN {
   CASE_KW,
 #endif
   CONTINUE_KW,
+#ifdef SUPPORT_SWITCH
   DEFAULT_KW,
+#endif
 #ifdef SUPPORT_DO_WHILE
   DO_KW,
 #endif
@@ -2435,7 +2437,9 @@ void init_ident_table() {
   init_ident(CASE_KW,     "case");
 #endif
   init_ident(CONTINUE_KW, "continue");
+#ifdef SUPPORT_SWITCH
   init_ident(DEFAULT_KW,  "default");
+#endif
 #ifdef SUPPORT_DO_WHILE
   init_ident(DO_KW,       "do");
 #endif
@@ -4556,8 +4560,6 @@ ast parse_statement() {
 
     result = new_ast2(CASE_KW, result, child1);
 
-#endif
-
   } else if (tok == DEFAULT_KW) {
 
     get_tok();
@@ -4565,6 +4567,8 @@ ast parse_statement() {
     result = parse_statement();
 
     result = new_ast1(DEFAULT_KW, result);
+
+#endif
 
   } else if (tok == WHILE_KW) {
 

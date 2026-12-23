@@ -90,7 +90,9 @@ void print_tok(int tok, int val) {
   else if (tok == CASE_KW)      putstr("case");
 #endif
   else if (tok == CONTINUE_KW)  putstr("continue");
+#ifdef SUPPORT_SWITCH
   else if (tok == DEFAULT_KW)   putstr("default");
+#endif
 #ifdef SUPPORT_DO_WHILE
   else if (tok == DO_KW)        putstr("do");
 #endif
@@ -239,7 +241,9 @@ void print_tok_type(int tok) {
   else if (tok == CASE_KW)      putstr("case");
 #endif
   else if (tok == CONTINUE_KW)  putstr("continue");
+#ifdef SUPPORT_SWITCH
   else if (tok == DEFAULT_KW)   putstr("default");
+#endif
 #ifdef SUPPORT_DO_WHILE
   else if (tok == DO_KW)        putstr("do");
 #endif
