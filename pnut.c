@@ -225,6 +225,7 @@
 
   #ifdef PNUT_BOOTSTRAP
     #define ALLOW_RECURSIVE_MACROS
+    #define MINIMAL_RUNTIME
     // For global array initialization
     #define SUPPORT_SIZEOF
   #else

@@ -817,6 +817,7 @@ void os_close() {
   syscall_3(6, reg_X, -1, -1); // SYS_CLOSE = 6
 }
 
+#ifndef MINIMAL_RUNTIME
 void os_seek() {
   syscall_3(19, reg_X, reg_Y, reg_Z); // SYS_LSEEK = 19
 }
@@ -836,6 +837,7 @@ void os_chmod() {
 void os_access() {
   syscall_3(21, reg_X, reg_Y, -1); // SYS_ACCESS = 21
 }
+#endif
 
 #endif
 
@@ -957,6 +959,7 @@ void os_close() {
   syscall_3(SYS_CLOSE, reg_X, -1, -1);
 }
 
+#ifndef MINIMAL_RUNTIME
 void os_seek() {
   syscall_3(SYS_LSEEK, reg_X, reg_Y, reg_Z);
 }
@@ -976,5 +979,6 @@ void os_chmod() {
 void os_access() {
   syscall_3(SYS_ACCESS, reg_X, reg_Y, -1);
 }
+#endif
 
 #endif

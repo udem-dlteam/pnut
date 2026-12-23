@@ -499,11 +499,13 @@ void os_read();
 void os_write();
 void os_open();
 void os_close();
+#ifndef MINIMAL_RUNTIME
 void os_seek();
 void os_unlink();
 void os_mkdir();
 void os_chmod();
 void os_access();
+#endif
 
 void rt_putchar();
 void rt_debug(char* msg);
@@ -3852,6 +3854,7 @@ void codegen_builtin() {
   init_forward_jump_table(cgc_globals);
   init_forward_jump_table(binding);
 
+#ifndef MINIMAL_RUNTIME
   // seek function
   declare_builtin("lseek", false, int_type, list3(int_type, int_type, int_type));
   os_seek();
@@ -3881,6 +3884,7 @@ void codegen_builtin() {
   os_access();
   ret();
   init_forward_jump_table(cgc_globals);
+#endif
 
 #ifndef NO_BUILTIN_LIBC
   // putchar function
