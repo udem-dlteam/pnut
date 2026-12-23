@@ -104,7 +104,9 @@ void print_tok(int tok, int val) {
 #ifdef SUPPORT_SWITCH
   else if (tok == SWITCH_KW)    putstr("switch");
 #endif
+#ifdef SUPPORT_TYPE_SPECIFIERS
   else if (tok == TYPEDEF_KW)   putstr("typedef");
+#endif
   else if (tok == WHILE_KW)     putstr("while");
   else if (tok == CHAR_KW)      putstr("char");
   else if (tok == DOUBLE_KW)    putstr("double");
@@ -251,7 +253,9 @@ void print_tok_type(int tok) {
 #ifdef SUPPORT_SWITCH
   else if (tok == SWITCH_KW)    putstr("switch");
 #endif
+#ifdef SUPPORT_TYPE_SPECIFIERS
   else if (tok == TYPEDEF_KW)   putstr("typedef");
+#endif
   else if (tok == WHILE_KW)     putstr("while");
   else if (tok == CHAR_KW)      putstr("char");
   else if (tok == DOUBLE_KW)    putstr("double");
@@ -461,11 +465,13 @@ void ast_to_sexp(ast obj) {
     ast_list_to_sexp(get_child_opt_(DECLS, LIST, obj, 0));
   }
 
+#ifdef SUPPORT_TYPE_SPECIFIERS
   else if (op == TYPEDEF_KW) {
     putstr("(typedef ");
     ast_list_to_sexp(get_child_opt_(TYPEDEF_KW, LIST, obj, 0));
     putstr(")");
   }
+#endif
 
   else if (op == ENUM_KW
 #ifdef SUPPORT_STRUCT_UNION
