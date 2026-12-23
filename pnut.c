@@ -764,7 +764,9 @@ enum TOKEN {
   CAST,
   MACRO_ARG = 499,
   IDENTIFIER = 500, // 500 because it's easy to remember
+#ifdef SUPPORT_TYPE_SPECIFIERS
   TYPE = 501,
+#endif
   MACRO = 502,
 
   LIST = 600, // List object
@@ -1009,7 +1011,7 @@ ast new_ast4(const int op, const ast child0, const ast child1, const ast child2,
   return ast_result;
 }
 
-#ifdef target_exe
+#if defined(target_exe) && defined(SUPPORT_TYPE_SPECIFIERS)
 
 ast clone_ast(const ast orig) {
   int nb_children = get_nb_children(orig);
@@ -2865,13 +2867,13 @@ void paste_tokens(int left_tok, int left_val) {
   }
   right_tok = tok;
   right_val = val;
-  if (left_tok == IDENTIFIER || left_tok == TYPE || left_tok == MACRO
+  if ((IDENTIFIER <= left_tok && left_tok <= MACRO)
     || (KEYWORDS_START <= left_tok && left_tok <= KEYWORDS_END)) {
     // Something that starts with an identifier can only be an identifier
     begin_symbol();
     accum_symbol_string(left_val);
 
-    if (right_tok == IDENTIFIER || right_tok == TYPE || right_tok == MACRO
+    if ((IDENTIFIER <= right_tok && right_tok <= MACRO)
      || (KEYWORDS_START <= right_tok && right_tok <= KEYWORDS_END)) {
       accum_symbol_string(right_val);
     } else if (right_tok == INTEGER
@@ -3481,7 +3483,9 @@ bool is_type_starter(int tok) {
   return (tok == INT_KW || tok == CHAR_KW || tok == SHORT_KW || tok == LONG_KW // Numeric types
        || tok == VOID_KW || tok == FLOAT_KW || tok == DOUBLE_KW                // Void and floating point types
        || tok == SIGNED_KW || tok == UNSIGNED_KW                               // Signedness
+#ifdef SUPPORT_TYPE_SPECIFIERS
        || tok == TYPE
+#endif
        || tok == CONST_KW
        || tok == ENUM_KW                                                       // Enum
 #ifdef SUPPORT_STRUCT_UNION
@@ -3510,7 +3514,11 @@ ast parse_enum() {
 
   expect_tok(ENUM_KW);
 
-  if (tok == IDENTIFIER || tok == TYPE) {
+  if (tok == IDENTIFIER
+#ifdef SUPPORT_TYPE_SPECIFIERS
+    || tok == TYPE
+#endif
+  ) {
     // When the enum keyword is used with an identifier that's typedefed, the typedef is ignored.
     name = new_ast0(IDENTIFIER, val);
     get_tok();
@@ -3592,7 +3600,11 @@ ast parse_struct_or_union(int struct_or_union_tok) {
 
   expect_tok(struct_or_union_tok);
 
-  if (tok == IDENTIFIER || tok == TYPE) {
+  if (tok == IDENTIFIER
+#ifdef SUPPORT_TYPE_SPECIFIERS
+    || tok == TYPE
+#endif
+  ) {
     // When the struct/union keyword is used with an identifier that's typedefed, the typedef is ignored.
     name = new_ast0(IDENTIFIER, val);
     get_tok();
@@ -3772,6 +3784,7 @@ ast parse_declaration_specifiers(bool allow_typedef) {
       type_specifier = parse_enum();
     }
 
+#ifdef SUPPORT_TYPE_SPECIFIERS
     else if (tok == TYPE) {
       if (type_specifier != 0) parse_error("Multiple types not supported", tok);
       // Lookup type in the types table. It is stored in the tag of the
@@ -3782,9 +3795,10 @@ ast parse_declaration_specifiers(bool allow_typedef) {
 #else
       // pnut-sh/awk don't mutate the type nodes, so no need to clone them
       type_specifier = symbol_tag(val);
-#endif
+#endif // target_exe
       get_tok();
     }
+#endif // SUPPORT_TYPE_SPECIFIERS
 
     else {
         loop = false; // Break out of loop
