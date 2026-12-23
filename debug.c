@@ -6,11 +6,13 @@ void signal_callback_handler(int signum) {
   if (signum == SIGINT) {
     putstr("Caught SIGINT (Ctrl+C), exiting gracefully...\n");
     putstr("Tokenizer at ");
-    putstr(fp_filepath);
+    putstr(fd_filepath);
+#ifdef INCLUDE_LINE_NUMBER_ON_ERROR
     putstr(":");
     putint(line_number);
     putstr(":");
     putint(column_number);
+#endif
     putstr("\n");
     exit(1);
   }
