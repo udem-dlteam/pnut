@@ -201,7 +201,9 @@ int grow_fs(const int words) {
 // globals. pnut-sh/awk emit an explicit "= 0" for an uninitialized global
 // declaration, which overwrites the real value defined earlier in x86.c.
 // So only emit them when "extern" isn't defined to nothing.
-#if !defined(extern) && !defined(NO_SUPPORT_TENTATIVE_DECLS)
+// __M2__ initializes external variables to 0 breaking the compiler.
+// Keep them out of the build for __M2__ as well.
+#if !defined(extern) && !defined(NO_SUPPORT_TENTATIVE_DECLS) && !defined(__M2__)
 extern const int reg_X;
 extern const int reg_Y;
 extern const int reg_Z;
@@ -476,7 +478,7 @@ void div_for_pointer_arith(int reg, int width) {
   }
 }
 
-#if !defined(extern) && !defined(NO_SUPPORT_TENTATIVE_DECLS)
+#if !defined(extern) && !defined(NO_SUPPORT_TENTATIVE_DECLS) && !defined(__M2__)
 extern const int EQ; // x == y
 extern const int NE; // x != y
 extern const int LT; // x < y
