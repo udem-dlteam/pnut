@@ -263,7 +263,9 @@ void push_reg(int src);
 void pop_reg (int dst);
 
 void jump(int lbl);
+#ifdef SUPPORT_GOTO
 void jump_rel(int offset);
+#endif
 void call(int lbl);
 void call_reg(int reg);
 void ret();
@@ -526,9 +528,13 @@ int word_size_align(const int n) {
   return (n + WORD_SIZE - 1) / WORD_SIZE * WORD_SIZE;
 }
 
+#ifdef SUPPORT_STRUCT_UNION
+
 int align_to(const int mul, const int n) {
   return (n + mul - 1) / mul * mul;
 }
+
+#endif
 
 void rt_debug(char* msg);
 void rt_crash(char* msg);

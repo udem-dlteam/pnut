@@ -634,6 +634,8 @@ void jump(const int lbl) {
   use_label(lbl);
 }
 
+#ifdef SUPPORT_GOTO
+
 void jump_rel(const int offset) {
 
   // JMP rel32  ;; Jump to 32 bit displacement relative to next instruction
@@ -642,6 +644,8 @@ void jump_rel(const int offset) {
   emit_i8(0xe9);
   emit_i32_le(offset);
 }
+
+#endif
 
 void call(const int lbl) {
 
@@ -692,6 +696,8 @@ void jump_cond_reg_reg(const int cond, const int lbl, const int reg1, const int 
   jump_cond(cond, lbl);
 }
 
+#ifdef target_i386_linux
+
 void int_i8(const int n) {
 
   // INT imm8 ;; Software interrupt with vector specified by immediate byte
@@ -699,6 +705,8 @@ void int_i8(const int n) {
 
   emit_2_i8(0xcd, n);
 }
+
+#endif
 
 void setup_proc_args(const int global_vars_size) {
   // See page 54 of Intel386 System V ABI document:
