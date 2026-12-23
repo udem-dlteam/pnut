@@ -5,9 +5,13 @@ on:
     branches:
       - '**'  # Matches all branches
 
+# Pinning runner images. Keep this in sync with other workflows.
+env:
+  CI_UBUNTU: &ci-ubuntu ubuntu-24.04
+
 jobs:
   regenerate-examples:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2

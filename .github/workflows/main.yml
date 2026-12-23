@@ -10,9 +10,17 @@ concurrency:
   group: "${{ github.ref }}"
   cancel-in-progress: true
 
+# Pinning runner images and toolchain versions.
+# Keep this in sync with other workflows.
+env:
+  CI_UBUNTU: &ci-ubuntu ubuntu-24.04
+  CI_MACOS: &ci-macos macos-latest # Pinned MacOS versions aren't available
+  CI_GCC: gcc
+  CI_CLANG: clang-14
+
 jobs:
   build-without-warnings:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -21,7 +29,7 @@ jobs:
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y build-essential clang-14
+          sudo apt-get install -y build-essential $CI_GCC $CI_CLANG
 
       - name: Build with warnings
         run: |
@@ -29,12 +37,12 @@ jobs:
 
           export CFLAGS="-Wall -Werror"
           # Testing with gcc clang in case they have different warnings
-          for comp in gcc clang-14; do
+          for comp in $CI_GCC $CI_CLANG; do
             for min in 0 1; do
               make pnut-sh CC=$comp MINIMAL=$min
               make pnut-awk CC=$comp
               for target in Linux.i386 Linux.x86_64 Darwin.x86_64; do
-                if "$target" != "Darwin.x86_64"; then
+                if [ "$target" != "Darwin.x86_64" ]; then
                   make pnut-exe CC=$comp TARGET=$target EXE_ONE_PASS=1 MINIMAL=$min
                 fi
                 make pnut-exe CC=$comp TARGET=$target EXE_ONE_PASS=0 MINIMAL=$min
@@ -44,7 +52,7 @@ jobs:
           done
 
   check-no-eval: # Ensure the generated .sh/.awk files never contain the string "eval"
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -66,7 +74,7 @@ jobs:
           done
 
   catch-bad-whitespace:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -95,7 +103,7 @@ jobs:
           check_dir "*.c" examples 1  # and examples
 
   compile-in-safe-mode:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -131,7 +139,7 @@ jobs:
           ./run-tests.sh i386_linux   --safe --one-pass-generator --compile-only
 
   portable-libc-tests:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -154,11 +162,11 @@ jobs:
       matrix:
         include:
           - target: i386_linux
-            host: ubuntu-latest
+            host: *ci-ubuntu
           - target: x86_64_linux
-            host: ubuntu-latest
+            host: *ci-ubuntu
           - target: x86_64_mac
-            host: macos-latest
+            host: *ci-macos
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
@@ -166,7 +174,7 @@ jobs:
 
       - name: Install utils
         run: |
-          if [ ${{ matrix.host }} = "macos-latest" ]; then
+          if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
             brew install coreutils
           else
             sudo apt-get update
@@ -178,14 +186,14 @@ jobs:
           set -e
           ./run-tests.sh ${{ matrix.target }}
           PNUT_OPTIONS="-D USE_STACK_FOR_GLOBALS" ./run-tests.sh ${{ matrix.target }}
-          if [ ${{ matrix.host }} != "macos-latest" ]; then
+          if [ "${{ matrix.host }}" != "$CI_MACOS" ]; then
             PNUT_OPTIONS="-D USE_BRK_SYSCALL" ./run-tests.sh ${{ matrix.target }}
           fi
 
       - name: Run ${{ matrix.target }} tests on ${{ matrix.host }} with one pass generator
         run: |
           set -e
-          if [ ${{ matrix.host }} = "macos-latest" ]; then
+          if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
             echo "Skipping one pass generator on macOS"
           else
             ./run-tests.sh ${{ matrix.target }} --one-pass-generator
@@ -197,7 +205,7 @@ jobs:
     strategy:
       matrix:
         shell: ["bash", "dash", "ksh", "mksh", "yash", "zsh", "osh"]
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -233,7 +241,7 @@ jobs:
     strategy:
       matrix:
         shell: ["bash", "dash", "ksh", "mksh", "yash", "zsh", "osh"]
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -263,7 +271,7 @@ jobs:
           make bootstrap-pnut-sh MINIMAL=0
 
   bootstrap-pnut-awk:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -296,11 +304,11 @@ jobs:
         target: ["Linux.i386", "Linux.x86_64", "Darwin.x86_64"]
         include:
           - target: Linux.i386
-            host: ubuntu-latest
+            host: *ci-ubuntu
           - target: Linux.x86_64
-            host: ubuntu-latest
+            host: *ci-ubuntu
           - target: Darwin.x86_64
-            host: macos-latest
+            host: *ci-macos
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
@@ -315,7 +323,7 @@ jobs:
             SHELL_PACKAGE_NAME=${{ matrix.shell }}
           fi
 
-          if [ ${{ matrix.host }} = "macos-latest" ]; then
+          if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
             brew install coreutils $SHELL_PACKAGE_NAME
           else
             sudo apt-get update
@@ -341,7 +349,7 @@ jobs:
           do_bootstrap() {
             one_pass=$1
             minimal=$2
-            if [ ${{ matrix.host }} = "macos-latest" ] && [ $one_pass -eq 1 ]; then
+            if [ "${{ matrix.host }}" = "$CI_MACOS" ] && [ $one_pass -eq 1 ]; then
               # One pass generator is not supported on macOS
               return
             fi
@@ -363,7 +371,7 @@ jobs:
               # For slower shells (mksh, yash, zsh, osh), only test the standard
               # bootstrap with the one-pass and minimal options, unless on macOS
               minimal=1
-              if [ ${{ matrix.host }} = "macos-latest" ]; then
+              if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
                 one_pass=0
               else
                 one_pass=1
@@ -379,11 +387,11 @@ jobs:
         target: ["Linux.i386", "Linux.x86_64", "Darwin.x86_64"]
         include:
           - target: Linux.i386
-            host: ubuntu-latest
+            host: *ci-ubuntu
           - target: Linux.x86_64
-            host: ubuntu-latest
+            host: *ci-ubuntu
           - target: Darwin.x86_64
-            host: macos-latest
+            host: *ci-macos
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
@@ -392,7 +400,7 @@ jobs:
       - name: Install AWK and dependencies
         run: |
           set -e
-          if [ ${{ matrix.host }} = "macos-latest" ]; then
+          if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
             brew install coreutils gawk mawk
           else
             sudo apt-get update
@@ -408,7 +416,7 @@ jobs:
           do_bootstrap() {
             one_pass=$1
             minimal=$2
-            if [ ${{ matrix.host }} = "macos-latest" ] && [ $one_pass -eq 1 ]; then
+            if [ "${{ matrix.host }}" = "$CI_MACOS" ] && [ $one_pass -eq 1 ]; then
               # One pass generator is not supported on macOS
               return
             fi
@@ -437,11 +445,11 @@ jobs:
         target: ["Linux.i386", "Linux.x86_64", "Darwin.x86_64"]
         include:
           - target: Linux.i386
-            host: ubuntu-latest
+            host: *ci-ubuntu
           - target: Linux.x86_64
-            host: ubuntu-latest
+            host: *ci-ubuntu
           - target: Darwin.x86_64
-            host: macos-latest
+            host: *ci-macos
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
@@ -449,7 +457,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [ ${{ matrix.host }} = "macos-latest" ]; then
+          if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
             brew install coreutils
           else
             sudo apt-get update
@@ -467,7 +475,7 @@ jobs:
           make bootstrap-pnut-awk-with-pnut-exe MINIMAL=1
 
   bootstrap-bash-2_05a:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -549,7 +557,7 @@ jobs:
             shell_executable: ksh
           - bootstrap-shell: zsh-i386-sarge
             shell_executable: zsh
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -594,7 +602,7 @@ jobs:
           fi
 
   tcc-bootstrap:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -630,7 +638,7 @@ jobs:
           ./kit/test-bootstrap.sh --bootstrap-from-c4 --mes-libc --tcc-version 0.9.27 --arch x86_64
 
   pnut-variants-run:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -652,7 +660,7 @@ jobs:
           done
 
   compile-with-C4:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -696,7 +704,7 @@ jobs:
           make bootstrap-pnut-awk-from-c4 MINIMAL=1 SAFE=1
 
   # compile-with-M2-Planet:
-  #   runs-on: ubuntu-latest
+  #   runs-on: *ci-ubuntu
   #   steps:
   #     - name: Checkout code
   #       uses: actions/checkout@v2
@@ -766,7 +774,7 @@ jobs:
   #           || { echo "Binaries differ after recompilation" ; exit 1; }
 
   bootstrap-from-annotations:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -790,7 +798,7 @@ jobs:
           make bootstrap-pnut-exe-from-annotations ANNOTATE_C_CODE=1 MINIMAL=1 TARGET=Linux.i386 EXE_ONE_PASS=0
 
   success-message:
-    runs-on: ubuntu-latest
+    runs-on: *ci-ubuntu
     needs: [ build-without-warnings
            , check-no-eval
            , catch-bad-whitespace
