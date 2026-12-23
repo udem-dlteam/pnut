@@ -5,11 +5,13 @@
 #include "include/string.h"
 #include "include/stdlib.h"
 #include "include/ctype.h"
+#include "include/fcntl.h"
 #else
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <fcntl.h>
 #endif
 
 static int failed = 0;
