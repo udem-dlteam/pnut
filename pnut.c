@@ -2063,16 +2063,20 @@ void handle_define() {
   set_symbol_tag(macro, cons(read_macro_tokens(args), args_count));
 }
 
+int binop_prec(int op);
+
+#if defined(target_exe) && !defined(DEBUG_CPP) && !defined(DEBUG_PARSER) && !defined(DEBUG_GETCHAR)
+#define COMPUTE_SIZEOF_TYPE
+int type_width(ast type, bool array_value, bool word_align);
+#endif
+
 int compute_constant(ast expr, bool if_macro) {
   int op = get_op(expr);
-
-  int val0, val1; // Results of computing child0 and child1, for non-lazy operators
-  if (op != '?' && op != AMP_AMP && op != BAR_BAR && op != '(') {
-    // For non-lazy operators, we can precompute the children.
-    // This makes compute_constant's shell version much shorter and easier to review.
-    if (get_nb_children(expr) >= 1) val0 = compute_constant(get_child(expr, 0), if_macro);
-    if (get_nb_children(expr) >= 2) val1 = compute_constant(get_child(expr, 1), if_macro);
-  }
+  int val0, val1;
+  int arity = get_nb_children(expr);
+#ifdef COMPUTE_SIZEOF_TYPE
+  ast operand;
+#endif
 
   if (op == INTEGER
 #ifdef PARSE_NUMERIC_LITERAL_SUFFIX
@@ -2094,29 +2098,43 @@ int compute_constant(ast expr, bool if_macro) {
       return -get_val(expr);
   }
   else if (op == CHARACTER) return get_val_(CHARACTER, expr);
-  else if (op == '~')       return ~val0;
-  else if (op == '!')       return !val0;
-  else if (op == '*')       return val0 *  val1;
-  else if (op == '/')       return val0 /  val1;
-  else if (op == '%')       return val0 %  val1;
-  else if (op == '&')       return val0 &  val1;
-  else if (op == '|')       return val0 |  val1;
-  else if (op == '^')       return val0 ^  val1;
-  else if (op == LSHIFT)    return val0 << val1;
-  else if (op == RSHIFT)    return val0 >> val1;
-  else if (op == EQ_EQ)     return val0 == val1;
-  else if (op == EXCL_EQ)   return val0 != val1;
-  else if (op == LT_EQ)     return val0 <= val1;
-  else if (op == GT_EQ)     return val0 >= val1;
-  else if (op == '<')       return val0 <  val1;
-  else if (op == '>')       return val0 >  val1;
 
-  else if (op == '-' || op == '+') {
-    if (get_nb_children(expr) == 1) {
-      return TERNARY(op == '-', -val0, val0);
-    } else {
-      return TERNARY(op == '-', (val0 - val1), (val0 + val1));
+  // Only recurse into expression operands. Casts and sizeof(type) contain
+  // abstract declarators whose name is 0, not an expression node.
+#ifdef COMPUTE_SIZEOF_TYPE
+  else if (op == SIZEOF_KW) {
+    operand = get_child(expr, 0);
+    if (get_op(operand) == DECL) {
+      return type_width(get_child_(DECL, operand, 1), true, false);
     }
+  }
+#endif
+  else if (arity == 1 && (op == '~' || op == '!' || op == '-' || op == '+')) {
+    val0 = compute_constant(get_child(expr, 0), if_macro);
+    if (op == '~') return ~val0;
+    if (op == '!') return !val0;
+    return TERNARY(op == '-', -val0, val0);
+  }
+  // Binary operators above && in the precedence table are all eager.
+  else if (arity == 2 && binop_prec(op) > binop_prec(AMP_AMP)) {
+    val0 = compute_constant(get_child(expr, 0), if_macro);
+    val1 = compute_constant(get_child(expr, 1), if_macro);
+    if      (op == '+')       return val0 +  val1;
+    else if (op == '-')       return val0 -  val1;
+    else if (op == '*')       return val0 *  val1;
+    else if (op == '/')       return val0 /  val1;
+    else if (op == '%')       return val0 %  val1;
+    else if (op == '&')       return val0 &  val1;
+    else if (op == '|')       return val0 |  val1;
+    else if (op == '^')       return val0 ^  val1;
+    else if (op == LSHIFT)    return val0 << val1;
+    else if (op == RSHIFT)    return val0 >> val1;
+    else if (op == EQ_EQ)     return val0 == val1;
+    else if (op == EXCL_EQ)   return val0 != val1;
+    else if (op == LT_EQ)     return val0 <= val1;
+    else if (op == GT_EQ)     return val0 >= val1;
+    else if (op == '<')       return val0 <  val1;
+    else if (op == '>')       return val0 >  val1;
   } else if (op == '?') {
     val0 = compute_constant(get_child(expr, 0), if_macro);
     if (val0) {
@@ -2151,11 +2169,9 @@ int compute_constant(ast expr, bool if_macro) {
     return 0; // Undefined identifiers count as 0
   }
 
-  else {
-    dump_op(op);
-    syntax_error("unsupported operator in constant expression");
-    return 0;
-  }
+  dump_op(op);
+  syntax_error("unsupported operator in constant expression");
+  return 0;
 }
 
 ast parse_constant_expression();
