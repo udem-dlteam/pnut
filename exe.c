@@ -263,7 +263,9 @@ void push_reg(int src);
 void pop_reg (int dst);
 
 void jump(int lbl);
+#ifdef SUPPORT_GOTO
 void jump_rel(int offset);
+#endif
 void call(int lbl);
 void call_reg(int reg);
 void ret();
@@ -499,11 +501,13 @@ void os_read();
 void os_write();
 void os_open();
 void os_close();
+#ifndef MINIMAL_RUNTIME
 void os_seek();
 void os_unlink();
 void os_mkdir();
 void os_chmod();
 void os_access();
+#endif
 
 void rt_putchar();
 void rt_debug(char* msg);
@@ -524,9 +528,13 @@ int word_size_align(const int n) {
   return (n + WORD_SIZE - 1) / WORD_SIZE * WORD_SIZE;
 }
 
+#ifdef SUPPORT_STRUCT_UNION
+
 int align_to(const int mul, const int n) {
   return (n + mul - 1) / mul * mul;
 }
+
+#endif
 
 void rt_debug(char* msg);
 void rt_crash(char* msg);
@@ -3393,8 +3401,6 @@ void codegen_statement(ast node) {
       fatal_error("case outside of switch");
     }
 
-#endif
-
   } else if (op == DEFAULT_KW) {
 
     binding = cgc_lookup_enclosing_switch(cgc_locals);
@@ -3407,6 +3413,8 @@ void codegen_statement(ast node) {
     } else {
       fatal_error("default outside of switch");
     }
+
+#endif
 
   } else if (op == BREAK_KW) {
 
@@ -3852,6 +3860,7 @@ void codegen_builtin() {
   init_forward_jump_table(cgc_globals);
   init_forward_jump_table(binding);
 
+#ifndef MINIMAL_RUNTIME
   // seek function
   declare_builtin("lseek", false, int_type, list3(int_type, int_type, int_type));
   os_seek();
@@ -3881,6 +3890,7 @@ void codegen_builtin() {
   os_access();
   ret();
   init_forward_jump_table(cgc_globals);
+#endif
 
 #ifndef NO_BUILTIN_LIBC
   // putchar function

@@ -6,11 +6,13 @@ void signal_callback_handler(int signum) {
   if (signum == SIGINT) {
     putstr("Caught SIGINT (Ctrl+C), exiting gracefully...\n");
     putstr("Tokenizer at ");
-    putstr(fp_filepath);
+    putstr(fd_filepath);
+#ifdef INCLUDE_LINE_NUMBER_ON_ERROR
     putstr(":");
     putint(line_number);
     putstr(":");
     putint(column_number);
+#endif
     putstr("\n");
     exit(1);
   }
@@ -88,7 +90,9 @@ void print_tok(int tok, int val) {
   else if (tok == CASE_KW)      putstr("case");
 #endif
   else if (tok == CONTINUE_KW)  putstr("continue");
+#ifdef SUPPORT_SWITCH
   else if (tok == DEFAULT_KW)   putstr("default");
+#endif
 #ifdef SUPPORT_DO_WHILE
   else if (tok == DO_KW)        putstr("do");
 #endif
@@ -104,7 +108,9 @@ void print_tok(int tok, int val) {
 #ifdef SUPPORT_SWITCH
   else if (tok == SWITCH_KW)    putstr("switch");
 #endif
+#ifdef SUPPORT_TYPE_SPECIFIERS
   else if (tok == TYPEDEF_KW)   putstr("typedef");
+#endif
   else if (tok == WHILE_KW)     putstr("while");
   else if (tok == CHAR_KW)      putstr("char");
   else if (tok == DOUBLE_KW)    putstr("double");
@@ -235,7 +241,9 @@ void print_tok_type(int tok) {
   else if (tok == CASE_KW)      putstr("case");
 #endif
   else if (tok == CONTINUE_KW)  putstr("continue");
+#ifdef SUPPORT_SWITCH
   else if (tok == DEFAULT_KW)   putstr("default");
+#endif
 #ifdef SUPPORT_DO_WHILE
   else if (tok == DO_KW)        putstr("do");
 #endif
@@ -251,7 +259,9 @@ void print_tok_type(int tok) {
 #ifdef SUPPORT_SWITCH
   else if (tok == SWITCH_KW)    putstr("switch");
 #endif
+#ifdef SUPPORT_TYPE_SPECIFIERS
   else if (tok == TYPEDEF_KW)   putstr("typedef");
+#endif
   else if (tok == WHILE_KW)     putstr("while");
   else if (tok == CHAR_KW)      putstr("char");
   else if (tok == DOUBLE_KW)    putstr("double");
@@ -331,6 +341,10 @@ void print_tok_type(int tok) {
 
   else if (tok == IDENTIFIER)       putstr("identifier");
   else if (tok == INTEGER)          putstr("integer");
+#ifdef PARSE_NUMERIC_LITERAL_WITH_BASE
+  else if (tok == INTEGER_HEX)      putstr("integer_hex");
+  else if (tok == INTEGER_OCT)      putstr("integer_oct");
+#endif
 #ifdef PARSE_NUMERIC_LITERAL_SUFFIX
   else if (tok == INTEGER_L)        putstr("integer_l");
   else if (tok == INTEGER_LL)       putstr("integer_ll");
@@ -461,11 +475,13 @@ void ast_to_sexp(ast obj) {
     ast_list_to_sexp(get_child_opt_(DECLS, LIST, obj, 0));
   }
 
+#ifdef SUPPORT_TYPE_SPECIFIERS
   else if (op == TYPEDEF_KW) {
     putstr("(typedef ");
     ast_list_to_sexp(get_child_opt_(TYPEDEF_KW, LIST, obj, 0));
     putstr(")");
   }
+#endif
 
   else if (op == ENUM_KW
 #ifdef SUPPORT_STRUCT_UNION

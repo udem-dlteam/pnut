@@ -634,6 +634,8 @@ void jump(const int lbl) {
   use_label(lbl);
 }
 
+#ifdef SUPPORT_GOTO
+
 void jump_rel(const int offset) {
 
   // JMP rel32  ;; Jump to 32 bit displacement relative to next instruction
@@ -642,6 +644,8 @@ void jump_rel(const int offset) {
   emit_i8(0xe9);
   emit_i32_le(offset);
 }
+
+#endif
 
 void call(const int lbl) {
 
@@ -692,6 +696,8 @@ void jump_cond_reg_reg(const int cond, const int lbl, const int reg1, const int 
   jump_cond(cond, lbl);
 }
 
+#ifdef target_i386_linux
+
 void int_i8(const int n) {
 
   // INT imm8 ;; Software interrupt with vector specified by immediate byte
@@ -699,6 +705,8 @@ void int_i8(const int n) {
 
   emit_2_i8(0xcd, n);
 }
+
+#endif
 
 void setup_proc_args(const int global_vars_size) {
   // See page 54 of Intel386 System V ABI document:
@@ -817,6 +825,7 @@ void os_close() {
   syscall_3(6, reg_X, -1, -1); // SYS_CLOSE = 6
 }
 
+#ifndef MINIMAL_RUNTIME
 void os_seek() {
   syscall_3(19, reg_X, reg_Y, reg_Z); // SYS_LSEEK = 19
 }
@@ -836,6 +845,7 @@ void os_chmod() {
 void os_access() {
   syscall_3(21, reg_X, reg_Y, -1); // SYS_ACCESS = 21
 }
+#endif
 
 #endif
 
@@ -957,6 +967,7 @@ void os_close() {
   syscall_3(SYS_CLOSE, reg_X, -1, -1);
 }
 
+#ifndef MINIMAL_RUNTIME
 void os_seek() {
   syscall_3(SYS_LSEEK, reg_X, reg_Y, reg_Z);
 }
@@ -976,5 +987,6 @@ void os_chmod() {
 void os_access() {
   syscall_3(SYS_ACCESS, reg_X, reg_Y, -1);
 }
+#endif
 
 #endif

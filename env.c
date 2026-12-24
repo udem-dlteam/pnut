@@ -117,6 +117,8 @@ void cgc_add_enclosing_loop() {
   cgc_locals = binding;
 }
 
+#ifdef SUPPORT_SWITCH
+
 void cgc_add_enclosing_switch(const bool in_tail_position) {
   int binding = alloc_obj(3);
   binding_next(binding) = cgc_locals;
@@ -124,6 +126,8 @@ void cgc_add_enclosing_switch(const bool in_tail_position) {
   switch_binding_in_tail_position(binding) = in_tail_position;
   cgc_locals = binding;
 }
+
+#endif
 
 int cgc_loop_depth(int binding) {
   int loop_depth = 0;
@@ -173,9 +177,13 @@ int cgc_lookup_fun(const int ident, const int env) {
   return cgc_lookup_binding_ident(BINDING_FUN, ident, env);
 }
 
+#ifdef SUPPORT_SWITCH
+
 int cgc_lookup_enclosing_switch(const int env) {
   return cgc_lookup_last_binding(BINDING_SWITCH, env);
 }
+
+#endif
 
 #ifdef SUPPORT_GOTO
 
@@ -225,6 +233,7 @@ void cgc_add_enclosing_loop(const int loop_fs, const int break_lbl, const ast co
   cgc_locals = binding;
 }
 
+#ifdef SUPPORT_SWITCH
 #ifdef SUPPORT_EMULATED_INT64
 void cgc_add_enclosing_switch(const int loop_fs, const int break_lbl, const int next_case_lbl, const ast type) {
   int binding = alloc_obj(7);
@@ -248,7 +257,8 @@ void cgc_add_enclosing_switch(const int loop_fs, const int break_lbl, const int 
   switch_binding_default_lbl(binding) = 0;
   cgc_locals = binding;
 }
-#endif
+#endif // SUPPORT_EMULATED_INT64
+#endif // SUPPORT_SWITCH
 
 void cgc_add_global(const int ident, const int width, const ast type, const bool is_static_local) {
   int binding = alloc_obj(5);
