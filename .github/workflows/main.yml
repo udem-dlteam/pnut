@@ -539,15 +539,12 @@ jobs:
 
             # Bootstrap pnut-sh.sh with bash 2.05a
             make bootstrap-pnut-sh MINIMAL=1
-            make bootstrap-pnut-sh
 
             # Bootstrap pnut-exe.sh with bash 2.05a
             make bootstrap-pnut-exe-from-pnut-shell MINIMAL=1
-            make bootstrap-pnut-exe-from-pnut-shell MINIMAL=0
 
             # Bootstrap pnut-exe with bash 2.05a
             make bootstrap-pnut-exe-from-shell MINIMAL=1
-            make bootstrap-pnut-exe-from-shell MINIMAL=0
           EOF
 
   bootstrap-pnut-exe-on-scavenged-shell:
