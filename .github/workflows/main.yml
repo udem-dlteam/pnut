@@ -42,9 +42,7 @@ jobs:
               make pnut-sh CC=$comp MINIMAL=$min
               make pnut-awk CC=$comp
               for target in Linux.i386 Linux.x86_64 Darwin.x86_64; do
-                if [ "$target" != "Darwin.x86_64" ]; then
-                  make pnut-exe CC=$comp TARGET=$target EXE_ONE_PASS=1 MINIMAL=$min
-                fi
+                make pnut-exe CC=$comp TARGET=$target EXE_ONE_PASS=1 MINIMAL=$min
                 make pnut-exe CC=$comp TARGET=$target EXE_ONE_PASS=0 MINIMAL=$min
                 make pnut-exe CC=$comp TARGET=$target SAFE=1 NICE_UX=1
               done
@@ -192,11 +190,9 @@ jobs:
       - name: Run ${{ matrix.target }} tests on ${{ matrix.host }} with one pass generator
         run: |
           set -e
-          if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
-            echo "Skipping one pass generator on macOS"
-          else
-            ./run-tests.sh ${{ matrix.target }} --one-pass-generator
-            PNUT_OPTIONS="-D USE_STACK_FOR_GLOBALS" ./run-tests.sh ${{ matrix.target }} --one-pass-generator
+          ./run-tests.sh ${{ matrix.target }} --one-pass-generator
+          PNUT_OPTIONS="-D USE_STACK_FOR_GLOBALS" ./run-tests.sh ${{ matrix.target }} --one-pass-generator
+          if [ "${{ matrix.host }}" != "$CI_MACOS" ]; then
             PNUT_OPTIONS="-D USE_BRK_SYSCALL" ./run-tests.sh ${{ matrix.target }} --one-pass-generator
           fi
 
@@ -346,10 +342,6 @@ jobs:
           do_bootstrap() {
             one_pass=$1
             minimal=$2
-            if [ "${{ matrix.target }}" = "Darwin.x86_64" ] && [ $one_pass -eq 1 ]; then
-              # One pass generator is not supported for Mach-O targets.
-              return
-            fi
             make bootstrap-pnut-exe-from-pnut-shell EXE_ONE_PASS=$one_pass MINIMAL=$minimal
             make bootstrap-pnut-exe-from-shell EXE_ONE_PASS=$one_pass MINIMAL=$minimal
           }
@@ -368,24 +360,17 @@ jobs:
             "dash")
               # Dash is very fast when not a lot of variables are used, so avoid
               # testing the non-one-pass generator.
-              if [ "${{ matrix.target }}" = "Darwin.x86_64" ]; then
-                do_bootstrap 0 1 # minimal non-one-pass bootstrap for Mach-O targets
-              else
-                for minimal in 0 1; do
-                  do_bootstrap 1 $minimal
-                done
-              fi
+              one_pass=1
+              for minimal in 0 1; do
+                do_bootstrap $one_pass $minimal
+              done
               ;;
             *)
               # For other shells (mksh, yash, zsh, osh), only test the minimal
-              # one-pass bootstrap, except for Mach-O which does not support the
-              # one-pass generator.
+              # one-pass bootstrap.
               minimal=1
-              if [ "${{ matrix.target }}" = "Darwin.x86_64" ]; then
-                do_bootstrap 0 $minimal
-              else
-                do_bootstrap 1 $minimal
-              fi
+              one_pass=1
+              do_bootstrap $one_pass $minimal
               ;;
           esac
 
@@ -419,10 +404,6 @@ jobs:
           do_bootstrap() {
             one_pass=$1
             minimal=$2
-            if [ "${{ matrix.target }}" = "Darwin.x86_64" ] && [ $one_pass -eq 1 ]; then
-              # One pass generator is not supported for Mach-O targets.
-              return
-            fi
             make bootstrap-pnut-exe-from-pnut-awk EXE_ONE_PASS=$one_pass MINIMAL=$minimal
             make bootstrap-pnut-exe-from-awk EXE_ONE_PASS=$one_pass MINIMAL=$minimal
           }
@@ -471,9 +452,6 @@ jobs:
           export TARGET=${{ matrix.target }}
           for one_pass in 0 1; do
             for minimal in 0 1; do
-              if [ "${{ matrix.target }}" = "Darwin.x86_64" ] && [ $one_pass -eq 1 ]; then
-                continue # One pass generator is not supported for Mach-O targets.
-              fi
               make bootstrap-pnut-exe EXE_ONE_PASS=$one_pass MINIMAL=$minimal
             done
           done
