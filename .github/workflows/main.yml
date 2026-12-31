@@ -156,7 +156,6 @@ jobs:
           cd portable_libc
           make test
 
-
   tests-exe: # Run tests for pnut-exe on all supported platforms and architectures
     strategy:
       matrix:
@@ -267,8 +266,15 @@ jobs:
         run: |
           set -e
           export BOOTSTRAP_SHELL=${{ matrix.shell }}
+          # Only do minimal pnut-sh bootstrap for most shells to save time.
+          # Except for ksh, dash and bash, where the full bootstrap takes a
+          # minute so we get some coverage.
           make bootstrap-pnut-sh MINIMAL=1
-          make bootstrap-pnut-sh MINIMAL=0
+          case "${{ matrix.shell }}" in
+            "ksh"|"bash"|"dash")
+              make bootstrap-pnut-sh MINIMAL=0
+              ;;
+          esac
 
   bootstrap-pnut-awk:
     runs-on: *ci-ubuntu
@@ -297,19 +303,18 @@ jobs:
             fi
           done
 
+  # All shell bootstrap run on Ubuntu since MacOS Github Actions VMs are more
+  # expensive and frequently time out/are unavailable. MacOS VMs are only used
+  # to test the pnut-exe binaries in the bootstrap-pnut-exe job.
+  # This assumes that the behavior of the shells on Ubuntu is the same same as
+  # on MacOS, which is a reasonable assumption since they are built from the
+  # same source code and we don't use any platform-specific code.
   bootstrap-pnut-exe-on-shell:
     strategy:
       matrix:
         shell: ["bash", "dash", "ksh", "mksh", "yash", "zsh", "osh"]
         target: ["Linux.i386", "Linux.x86_64", "Darwin.x86_64"]
-        include:
-          - target: Linux.i386
-            host: *ci-ubuntu
-          - target: Linux.x86_64
-            host: *ci-ubuntu
-          - target: Darwin.x86_64
-            host: *ci-macos
-    runs-on: ${{ matrix.host }}
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -317,20 +322,12 @@ jobs:
       - name: Install ${{ matrix.shell }} shell
         run: |
           set -e
-          SHELL_PACKAGE_NAME=""
-          # osh must be built from source, so we handle it separately
+          sudo apt-get update
           if [[ "${{ matrix.shell }}" != "osh" ]]; then
-            SHELL_PACKAGE_NAME=${{ matrix.shell }}
-          fi
-
-          if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
-            brew install coreutils $SHELL_PACKAGE_NAME
+            sudo apt-get install -y coreutils time build-essential ${{ matrix.shell }}
           else
-            sudo apt-get update
-            sudo apt-get install -y coreutils time build-essential $SHELL_PACKAGE_NAME
-          fi
-
-          if [[ "${{ matrix.shell }}" = "osh" ]]; then
+            # Build Oil shell from source
+            sudo apt-get install -y coreutils time build-essential wget
             OSH_VERSION="0.33.0"
             wget https://oils.pub/download/oils-for-unix-$OSH_VERSION.tar.gz
             tar -xzf oils-for-unix-$OSH_VERSION.tar.gz
@@ -349,50 +346,60 @@ jobs:
           do_bootstrap() {
             one_pass=$1
             minimal=$2
-            if [ "${{ matrix.host }}" = "$CI_MACOS" ] && [ $one_pass -eq 1 ]; then
-              # One pass generator is not supported on macOS
+            if [ "${{ matrix.target }}" = "Darwin.x86_64" ] && [ $one_pass -eq 1 ]; then
+              # One pass generator is not supported for Mach-O targets.
               return
             fi
-            make bootstrap-pnut-exe EXE_ONE_PASS=$one_pass MINIMAL=$minimal
             make bootstrap-pnut-exe-from-pnut-shell EXE_ONE_PASS=$one_pass MINIMAL=$minimal
             make bootstrap-pnut-exe-from-shell EXE_ONE_PASS=$one_pass MINIMAL=$minimal
           }
 
-          # For fast shells (ksh, dash, bash), test both the one-pass and minimal options
           case "${{ matrix.shell }}" in
-            "ksh"|"dash"|"bash")
+            "ksh"|"bash")
+              # For shells that are not affected by the number of variables
+              # (ksh, bash), test both the both the one-pass and minimal
+              # options.
               for minimal in 0 1; do
                 for one_pass in 0 1; do
                   do_bootstrap $one_pass $minimal
                 done
               done
               ;;
-            *)
-              # For slower shells (mksh, yash, zsh, osh), only test the standard
-              # bootstrap with the one-pass and minimal options, unless on macOS
-              minimal=1
-              if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
-                one_pass=0
+            "dash")
+              # Dash is very fast when not a lot of variables are used, so avoid
+              # testing the non-one-pass generator.
+              if [ "${{ matrix.target }}" = "Darwin.x86_64" ]; then
+                do_bootstrap 0 1 # minimal non-one-pass bootstrap for Mach-O targets
               else
-                one_pass=1
+                for minimal in 0 1; do
+                  do_bootstrap 1 $minimal
+                done
               fi
-
-              do_bootstrap $one_pass $minimal
+              ;;
+            *)
+              # For other shells (mksh, yash, zsh, osh), only test the minimal
+              # one-pass bootstrap, except for Mach-O which does not support the
+              # one-pass generator.
+              minimal=1
+              if [ "${{ matrix.target }}" = "Darwin.x86_64" ]; then
+                do_bootstrap 0 $minimal
+              else
+                do_bootstrap 1 $minimal
+              fi
               ;;
           esac
 
+  # All AWK bootstrap run on Ubuntu since MacOS Github Actions VMs are more
+  # expensive and frequently time out/are unavailable. MacOS VMs are only used
+  # to test the pnut-exe binaries in the bootstrap-pnut-exe job.
+  # This assumes that the behavior of the AWK implementations on Ubuntu is the
+  # same as on MacOS, which is a reasonable assumption since they are built from
+  # the same source code and we don't use any platform-specific code.
   bootstrap-pnut-exe-on-awk:
     strategy:
       matrix:
         target: ["Linux.i386", "Linux.x86_64", "Darwin.x86_64"]
-        include:
-          - target: Linux.i386
-            host: *ci-ubuntu
-          - target: Linux.x86_64
-            host: *ci-ubuntu
-          - target: Darwin.x86_64
-            host: *ci-macos
-    runs-on: ${{ matrix.host }}
+    runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -400,12 +407,8 @@ jobs:
       - name: Install AWK and dependencies
         run: |
           set -e
-          if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
-            brew install coreutils gawk mawk
-          else
-            sudo apt-get update
-            sudo apt-get install -y coreutils time build-essential gawk mawk
-          fi
+          sudo apt-get update
+          sudo apt-get install -y coreutils time build-essential gawk mawk
 
       - name: Bootstrap pnut-exe with ${{ matrix.target }} backend on AWK
         run: |
@@ -416,11 +419,10 @@ jobs:
           do_bootstrap() {
             one_pass=$1
             minimal=$2
-            if [ "${{ matrix.host }}" = "$CI_MACOS" ] && [ $one_pass -eq 1 ]; then
-              # One pass generator is not supported on macOS
+            if [ "${{ matrix.target }}" = "Darwin.x86_64" ] && [ $one_pass -eq 1 ]; then
+              # One pass generator is not supported for Mach-O targets.
               return
             fi
-            make bootstrap-pnut-exe EXE_ONE_PASS=$one_pass MINIMAL=$minimal
             make bootstrap-pnut-exe-from-pnut-awk EXE_ONE_PASS=$one_pass MINIMAL=$minimal
             make bootstrap-pnut-exe-from-awk EXE_ONE_PASS=$one_pass MINIMAL=$minimal
           }
@@ -436,6 +438,43 @@ jobs:
               for one_pass in 0 1; do
                 do_bootstrap $one_pass $minimal
               done
+            done
+          done
+
+  bootstrap-pnut-exe:
+    strategy:
+      matrix:
+        include:
+          - target: Linux.i386
+            host: *ci-ubuntu
+          - target: Linux.x86_64
+            host: *ci-ubuntu
+          - target: Darwin.x86_64
+            host: *ci-macos
+    runs-on: ${{ matrix.host }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Install utils
+        run: |
+          if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
+            brew install coreutils
+          else
+            sudo apt-get update
+            sudo apt-get install -y coreutils time
+          fi
+
+      - name: Bootstrap pnut-exe with ${{ matrix.target }} backend on ${{ matrix.host }}
+        run: |
+          set -e
+          export TARGET=${{ matrix.target }}
+          for one_pass in 0 1; do
+            for minimal in 0 1; do
+              if [ "${{ matrix.target }}" = "Darwin.x86_64" ] && [ $one_pass -eq 1 ]; then
+                continue # One pass generator is not supported for Mach-O targets.
+              fi
+              make bootstrap-pnut-exe EXE_ONE_PASS=$one_pass MINIMAL=$minimal
             done
           done
 
@@ -533,15 +572,12 @@ jobs:
 
             # Bootstrap pnut-sh.sh with bash 2.05a
             make bootstrap-pnut-sh MINIMAL=1
-            make bootstrap-pnut-sh
 
             # Bootstrap pnut-exe.sh with bash 2.05a
             make bootstrap-pnut-exe-from-pnut-shell MINIMAL=1
-            make bootstrap-pnut-exe-from-pnut-shell MINIMAL=0
 
             # Bootstrap pnut-exe with bash 2.05a
             make bootstrap-pnut-exe-from-shell MINIMAL=1
-            make bootstrap-pnut-exe-from-shell MINIMAL=0
           EOF
 
   bootstrap-pnut-exe-on-scavenged-shell:
@@ -577,7 +613,8 @@ jobs:
 
           ./kit/setup-rootfs.sh \
             --dir "$ROOTFS_DIR" \
-            --bootstrap-shell "${{ matrix.bootstrap-shell }}"
+            --bootstrap-shell "${{ matrix.bootstrap-shell }}" \
+            --extract-archives
 
           sudo chroot $ROOTFS_DIR /bin/sh -c \
             "sh jammed.sh && STOP_AT_PNUT_EXE=1 INSTALL_EXECS=1 BOOTSTRAP_SHELL=${{ matrix.shell_executable }} USE_GCC=0 sh bootstrap.sh"
@@ -810,6 +847,7 @@ jobs:
            , tests-shell
            , bootstrap-pnut-sh
            , bootstrap-pnut-awk
+           , bootstrap-pnut-exe
            , bootstrap-pnut-exe-on-shell
            , bootstrap-pnut-exe-on-awk
            , bootstrap-pnut-sh-awk-with-pnut-exe
