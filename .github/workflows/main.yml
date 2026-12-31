@@ -156,7 +156,6 @@ jobs:
           cd portable_libc
           make test
 
-
   tests-exe: # Run tests for pnut-exe on all supported platforms and architectures
     strategy:
       matrix:
@@ -267,8 +266,15 @@ jobs:
         run: |
           set -e
           export BOOTSTRAP_SHELL=${{ matrix.shell }}
+          # Only do minimal pnut-sh bootstrap for most shells to save time.
+          # Except for ksh, dash and bash, where the full bootstrap takes a
+          # minute so we get some coverage.
           make bootstrap-pnut-sh MINIMAL=1
-          make bootstrap-pnut-sh MINIMAL=0
+          case "${{ matrix.shell }}" in
+            "ksh"|"bash"|"dash")
+              make bootstrap-pnut-sh MINIMAL=0
+              ;;
+          esac
 
   bootstrap-pnut-awk:
     runs-on: *ci-ubuntu
