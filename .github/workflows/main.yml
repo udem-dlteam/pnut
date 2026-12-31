@@ -454,6 +454,8 @@ jobs:
             for minimal in 0 1; do
               make bootstrap-pnut-exe EXE_ONE_PASS=$one_pass MINIMAL=$minimal
             done
+            # Have the minimal pnut-exe compile the complete variant.
+            make bootstrap-pnut-exe-from-min EXE_ONE_PASS=$one_pass
           done
 
   bootstrap-pnut-sh-awk-with-pnut-exe:
