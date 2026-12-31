@@ -1,5 +1,8 @@
 // common part of machine code generators
 void generate_exe();
+#ifdef target_x86_64_mac
+void finish_exe();
+#endif
 
 // When placing globals on the stack, it's important that globals don't occupy
 // so much space they overflow the stack.
@@ -4068,7 +4071,12 @@ void codegen_end() {
 #ifdef ONE_PASS_GENERATOR
   // Check that the size we assumed for the ELF header and globals are correct.
   if (cgc_global_alloc >= RT_GLO_SIZE) fatal_error("Not enough space for global variables");
-  if (code_address_base + code_alloc >= MAX_CODE_SIZE) fatal_error("codegen_end: code size too large, elf file is invalid.");
+  if (code_address_base + code_alloc >= MAX_CODE_SIZE) fatal_error("codegen_end: code size too large, executable file is invalid.");
+#endif
+
+#ifdef target_x86_64_mac
+  // Give the backend a chance to write any final padding or metadata.
+  finish_exe();
 #endif
 
 #ifdef PRINT_MEMORY_STATS

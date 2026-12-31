@@ -50,13 +50,6 @@ endif
 
 # Set the build options for the current operating system and architecture
 BUILD_OPT_EXE = $(BUILD_OPT_EXE.$(TARGET))
-# If targetting MacOS, disable EXE_ONE_PASS because not supported.
-ifeq ($(TARGET),Darwin.x86_64)
-	EXE_ONE_PASS = 0
-endif
-ifeq ($(TARGET),Darwin.arm64)
-	EXE_ONE_PASS = 0
-endif
 # Error if unknown target
 ifeq ($(BUILD_OPT_EXE),)
 $(error Unknown target specified: $(TARGET). Supported targets are: Linux.i386, Linux.x86_64, Darwin.x86_64, Darwin.arm64)
