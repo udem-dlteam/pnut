@@ -577,7 +577,8 @@ jobs:
 
           ./kit/setup-rootfs.sh \
             --dir "$ROOTFS_DIR" \
-            --bootstrap-shell "${{ matrix.bootstrap-shell }}"
+            --bootstrap-shell "${{ matrix.bootstrap-shell }}" \
+            --extract-archives
 
           sudo chroot $ROOTFS_DIR /bin/sh -c \
             "sh jammed.sh && STOP_AT_PNUT_EXE=1 INSTALL_EXECS=1 BOOTSTRAP_SHELL=${{ matrix.shell_executable }} USE_GCC=0 sh bootstrap.sh"
