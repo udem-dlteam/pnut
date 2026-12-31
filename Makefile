@@ -11,7 +11,7 @@
 	pnut-artifact-x86 pnut-artifact-arm \
 	bootstrap-pnut-sh bootstrap-pnut-exe-from-pnut-shell bootstrap-pnut-exe-from-shell \
 	bootstrap-pnut-awk bootstrap-pnut-exe-from-pnut-awk bootstrap-pnut-exe-from-awk \
-	bootstrap-pnut-exe bootstrap-pnut-sh-with-pnut-exe \
+	bootstrap-pnut-exe bootstrap-pnut-exe-from-min bootstrap-pnut-sh-with-pnut-exe \
   bootstrap-pnut-sh-from-annotations bootstrap-pnut-exe-from-annotations \
 	bootstrap-pnut-exe-from-c4 bootstrap-pnut-sh-from-c4 bootstrap-pnut-awk-from-c4
 
@@ -281,6 +281,9 @@ The shell bootstrap steps are:
 3) pnut-exe from pnut-exe.sh:      make bootstrap-pnut-exe-from-shell
 4) pnut-exe from pnut-exe:         make bootstrap-pnut-exe
 
+The minimal pnut-exe can also bootstrap the complete variant:
+1) pnut-exe (complete) from pnut-exe (min): make bootstrap-pnut-exe-from-min
+
 The AWK bootstrap steps are:
 1) pnut-awk.awk from pnut-awk.awk: make bootstrap-pnut-awk
 2) pnut-exe.awk from pnut-awk.awk: make bootstrap-pnut-exe-from-pnut-awk
@@ -357,6 +360,25 @@ bootstrap-pnut-exe-from-awk: pnut-exe.awk pnut-exe-bootstrapped
 	@echo "Bootstrapping pnut-exe from pnut-exe.awk..."
 	$(TIMEC) $(BOOTSTRAP_AWK) -f $(BUILD_DIR)/pnut-exe.awk -- $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe-bootstrapped-again
 	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/pnut-exe-bootstrapped-again >/dev/null 2>&1; then \
+		echo "FAILURE: Bootstrap executables differ"; \
+		exit 1; \
+	fi
+	@echo "Success!"
+
+# Bootstrap the complete pnut-exe from the minimal pnut-exe.
+# Unlike the other bootstrap-* targets, this one is recursive. It calls both
+# pnut-exe MINIMAL=1 and pnut-exe-bootstrapped MINIMAL=0 targets so that the
+# variable interpolation can take effect.
+bootstrap-pnut-exe-from-min:
+	@if [ "$(MINIMAL)" != "0" ]; then echo "Error: This target selects MINIMAL itself. Run without MINIMAL=1."; exit 1; fi
+	@echo "Bootstrapping pnut-exe (complete) from pnut-exe (min)..."
+	$(MAKE) pnut-exe MINIMAL=1
+	cp $(BUILD_DIR)/pnut-exe $(BUILD_DIR)/pnut-exe-min
+	$(MAKE) pnut-exe-bootstrapped MINIMAL=0
+	@$(RM) $(BUILD_DIR)/pnut-exe-from-min $(BUILD_DIR)/pnut-exe-from-min-again # MacOS behaves differently if the files exist
+	$(TIMEC) $(BUILD_DIR)/pnut-exe-min $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe-from-min
+	$(TIMEC) $(BUILD_DIR)/pnut-exe-from-min $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe-from-min-again
+	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/pnut-exe-from-min-again >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap executables differ"; \
 		exit 1; \
 	fi
