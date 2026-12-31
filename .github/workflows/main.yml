@@ -364,20 +364,30 @@ jobs:
             make bootstrap-pnut-exe-from-shell EXE_ONE_PASS=$one_pass MINIMAL=$minimal
           }
 
-          # For fast shells (ksh, dash, bash), test both the one-pass and minimal options
           case "${{ matrix.shell }}" in
-            "ksh"|"dash"|"bash")
+            "ksh"|"bash")
+              # For shells that are not affected by the number of variables
+              # (ksh, bash), test both the both the one-pass and minimal
+              # options.
               for minimal in 0 1; do
                 for one_pass in 0 1; do
                   do_bootstrap $one_pass $minimal
                 done
               done
               ;;
+            "dash")
+              # Dash is very fast when not a lot of variables are used, so avoid
+              # testing the non-one-pass generator.
+              one_pass=1
+              for minimal in 0 1; do
+                do_bootstrap $one_pass $minimal
+              done
             *)
-              # For slower shells (mksh, yash, zsh, osh), only test the standard
-              # bootstrap with the one-pass and minimal options, unless on macOS
+              # For other shells (mksh, yash, zsh, osh), only test the standard
+              # bootstrap, except for Mach-O which does not support the one-pass
+              # generator.
               minimal=1
-              if [ "${{ matrix.host }}" = "$CI_MACOS" ]; then
+              if [ "${{ matrix.target }}" = "Darwin.x86_64" ]; then
                 one_pass=0
               else
                 one_pass=1
