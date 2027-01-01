@@ -5,6 +5,11 @@ on:
     branches:
       - '**'  # Matches all branches
 
+# Cancel previous runs if a new one is triggered
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
 # Pinning runner images. Keep this in sync with other workflows.
 env:
   CI_UBUNTU: &ci-ubuntu ubuntu-24.04

@@ -9,7 +9,7 @@ on:
 
 # Cancel previous runs if a new one is triggered
 concurrency:
-  group: "${{ github.ref }}"
+  group: "${{ github.workflow }}-${{ github.ref }}"
   cancel-in-progress: true
 
 # Pinning runner images and toolchain versions.
