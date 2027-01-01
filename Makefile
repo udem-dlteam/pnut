@@ -30,7 +30,7 @@ $(shell mkdir -p $(BUILD_DIR))
 
 # PNUT_BUILD_OPT can be used to pass additional compilation flags to pnut
 ifeq ($(CFLAGS),)
-	CFLAGS = -std=c99 -Wall
+CFLAGS = -std=c99 -Wall
 endif
 
 # Default: use 'env time -p' to measure time (set TIMEC= to disable timing)
@@ -50,10 +50,10 @@ BUILD_OPT_EXE.Darwin.arm64 = 	-Dtarget_x86_64_mac # no arm64 backend yet, x86 is
 
 # Handle custom target selection
 ifeq ($(TARGET),auto)
-  # Detect the operating system and architecture
-  UNAME_S := $(shell uname -s)
-  UNAME_M := $(shell uname -m)
-	TARGET := $(UNAME_S).$(UNAME_M)
+# Detect the operating system and architecture
+UNAME_S := $(shell uname -s)
+UNAME_M := $(shell uname -m)
+TARGET := $(UNAME_S).$(UNAME_M)
 endif
 
 # Set the build options for the current operating system and architecture.
@@ -118,43 +118,43 @@ C4_COMPAT ?= -DPNUT_CC -DNO_CONST_SUPPORT -DPUTCHAR_WITH_PRINTF \
 # Bootstrap flags
 BOOTSTRAP_FLAGS =
 ifeq ($(MINIMAL),1)
-  NICE_UX ?= 0
-  BOOTSTRAP_FLAGS += -DPNUT_BOOTSTRAP
+NICE_UX ?= 0
+BOOTSTRAP_FLAGS += -DPNUT_BOOTSTRAP
 else
-  NICE_UX ?= 1
+NICE_UX ?= 1
 endif
 ifeq ($(NICE_UX),1)
-  BOOTSTRAP_FLAGS += -DNICE_UX
+BOOTSTRAP_FLAGS += -DNICE_UX
 endif
 ifeq ($(STDIN_INPUT),1)
-	BOOTSTRAP_FLAGS += -DSUPPORT_STDIN_INPUT
+BOOTSTRAP_FLAGS += -DSUPPORT_STDIN_INPUT
 endif
 
 ifeq ($(SAFE),1)
-  BOOTSTRAP_FLAGS += -DSAFE_MODE
+BOOTSTRAP_FLAGS += -DSAFE_MODE
 endif
 ifeq ($(STATS),1)
-  BOOTSTRAP_FLAGS += -DPRINT_MEMORY_STATS
+BOOTSTRAP_FLAGS += -DPRINT_MEMORY_STATS
 endif
 
 ifeq ($(SH_FAST),1)
-  BOOTSTRAP_FLAGS += -DSH_SAVE_VARS_WITH_SET
+BOOTSTRAP_FLAGS += -DSH_SAVE_VARS_WITH_SET
 endif
 ifeq ($(ANNOTATE_C_CODE),1)
-	BOOTSTRAP_FLAGS += -DANNOTATE_WITH_C_CODE
+BOOTSTRAP_FLAGS += -DANNOTATE_WITH_C_CODE
 endif
 ifeq ($(SH_COMPACT_RT),1)
-	BOOTSTRAP_FLAGS += -DRT_COMPACT
+BOOTSTRAP_FLAGS += -DRT_COMPACT
 endif
 ifeq ($(SH_PROFILE_MEM),1)
-	BOOTSTRAP_FLAGS += -DSH_PROFILE_MEMORY
+BOOTSTRAP_FLAGS += -DSH_PROFILE_MEMORY
 endif
 ifeq ($(SH_MIN_PRINTF),1)
-	BOOTSTRAP_FLAGS += -DSH_MINIMAL_PRINTF
+BOOTSTRAP_FLAGS += -DSH_MINIMAL_PRINTF
 endif
 
 ifeq ($(EXE_ONE_PASS),1)
-  BOOTSTRAP_FLAGS += -DONE_PASS_GENERATOR
+BOOTSTRAP_FLAGS += -DONE_PASS_GENERATOR
 endif
 
 BUILD_OPT_SH = -Dtarget_sh $(PNUT_BUILD_OPT) $(BOOTSTRAP_FLAGS)
