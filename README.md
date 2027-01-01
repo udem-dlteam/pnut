@@ -39,7 +39,7 @@ To compile and install pnut:
 ```shell
 > git clone https://github.com/udem-dlteam/pnut.git
 > cd pnut
-> sudo make install DESTDIR=/usr/local
+> sudo make install PREFIX=/usr/local
 ```
 
 This installs both `pnut-sh.sh` and `pnut` to `/usr/local/bin/`.
@@ -49,7 +49,7 @@ Linux and MacOS for now), which we call `pnut-exe`. To install `pnut-exe` and
 its shell version `pnut-exe.sh`:
 
 ```shell
-> sudo make install-pnut-exe DESTDIR=/usr/local
+> sudo make install-pnut-exe PREFIX=/usr/local
 ```
 
 ### Compilation Options
