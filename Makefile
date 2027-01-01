@@ -53,12 +53,10 @@ ifeq ($(TARGET),auto)
 	TARGET := $(UNAME_S).$(UNAME_M)
 endif
 
-# Set the build options for the current operating system and architecture
-BUILD_OPT_EXE = $(BUILD_OPT_EXE.$(TARGET))
-# Error if unknown target
-ifeq ($(BUILD_OPT_EXE),)
-$(error Unknown target specified: $(TARGET). Supported targets are: Linux.i386, Linux.x86_64, Darwin.x86_64, Darwin.arm64)
-endif
+# Set the build options for the current operating system and architecture.
+# Defer the error until an executable-backend target uses BUILD_OPT_EXE.
+TARGET_ERROR = $(error Unknown target specified: $(TARGET). Supported targets are: Linux.i386, Linux.x86_64, Darwin.x86_64, Darwin.arm64)
+BUILD_OPT_EXE = $(if $(BUILD_OPT_EXE.$(TARGET)),$(BUILD_OPT_EXE.$(TARGET)),$(TARGET_ERROR))
 
 ############################### General options ################################
 # Bootstrap script options that can be passed via make variables
