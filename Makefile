@@ -67,7 +67,7 @@ endif
 # Include only features used to bootstrap pnut
 MINIMAL 				?= 0
 # Better error messages and more complete command line options
-NICE_UX 				?= 0
+# NICE_UX defaults to 0 for minimal builds and 1 otherwise.
 # Allow reading input from stdin when no input file is specified
 STDIN_INPUT 		?= 0
 
@@ -114,10 +114,10 @@ C4_COMPAT ?= -DPNUT_CC -DNO_CONST_SUPPORT -DPUTCHAR_WITH_PRINTF \
 # Bootstrap flags
 BOOTSTRAP_FLAGS =
 ifeq ($(MINIMAL),1)
+  NICE_UX ?= 0
   BOOTSTRAP_FLAGS += -DPNUT_BOOTSTRAP
 else
-# Default is NICE_UX enabled
-	NICE_UX = 1
+  NICE_UX ?= 1
 endif
 ifeq ($(NICE_UX),1)
   BOOTSTRAP_FLAGS += -DNICE_UX
