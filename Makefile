@@ -314,8 +314,8 @@ bootstrap-help:
 # Bootstrap pnut-sh with pnut-sh.sh (obtained using $(CC)).
 bootstrap-pnut-sh: pnut-sh.sh
 	@echo "Bootstrapping pnut-sh.sh from pnut-sh.sh..."
-	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-sh.sh $(BUILD_OPT_SH) pnut.c > $(BUILD_DIR)/pnut-sh-bootstrapped.sh
-	@if ! diff $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/pnut-sh-bootstrapped.sh >/dev/null 2>&1; then \
+	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-sh.sh $(BUILD_OPT_SH) pnut.c > $(BUILD_DIR)/$@-out.sh
+	@if ! diff $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/$@-out.sh >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap scripts differ"; \
 		exit 1; \
 	fi
@@ -324,8 +324,8 @@ bootstrap-pnut-sh: pnut-sh.sh
 # Bootstrap pnut-awk.awk with pnut-awk.awk (obtained using $(CC)).
 bootstrap-pnut-awk: pnut-awk.awk
 	@echo "Bootstrapping pnut-awk.awk from pnut-awk.awk..."
-	$(TIMEC) $(BOOTSTRAP_AWK) -f $(BUILD_DIR)/pnut-awk.awk -- $(BUILD_OPT_AWK) pnut.c > $(BUILD_DIR)/pnut-awk-bootstrapped.awk
-	@if ! diff $(BUILD_DIR)/pnut-awk.awk $(BUILD_DIR)/pnut-awk-bootstrapped.awk >/dev/null 2>&1; then \
+	$(TIMEC) $(BOOTSTRAP_AWK) -f $(BUILD_DIR)/pnut-awk.awk -- $(BUILD_OPT_AWK) pnut.c > $(BUILD_DIR)/$@-out.awk
+	@if ! diff $(BUILD_DIR)/pnut-awk.awk $(BUILD_DIR)/$@-out.awk >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap scripts differ"; \
 		exit 1; \
 	fi
@@ -334,8 +334,8 @@ bootstrap-pnut-awk: pnut-awk.awk
 # Bootstrap pnut-exe.sh with pnut-sh.sh (obtained using $(CC)).
 bootstrap-pnut-exe-from-pnut-shell: pnut-sh.sh pnut-exe.sh
 	@echo "Bootstrapping pnut-exe.sh from pnut-sh.sh..."
-	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-sh.sh $(BUILD_OPT_EXE) pnut.c > $(BUILD_DIR)/pnut-exe-bootstrapped.sh
-	@if ! diff $(BUILD_DIR)/pnut-exe.sh $(BUILD_DIR)/pnut-exe-bootstrapped.sh >/dev/null 2>&1; then \
+	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-sh.sh $(BUILD_OPT_EXE) pnut.c > $(BUILD_DIR)/$@-out.sh
+	@if ! diff $(BUILD_DIR)/pnut-exe.sh $(BUILD_DIR)/$@-out.sh >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap scripts differ"; \
 		exit 1; \
 	fi
@@ -344,8 +344,8 @@ bootstrap-pnut-exe-from-pnut-shell: pnut-sh.sh pnut-exe.sh
 # Bootstrap pnut-exe.awk with pnut-awk.awk (obtained using $(CC)).
 bootstrap-pnut-exe-from-pnut-awk: pnut-awk.awk pnut-exe.awk
 	@echo "Bootstrapping pnut-exe.awk from pnut-awk.awk..."
-	$(TIMEC) $(BOOTSTRAP_AWK) -f $(BUILD_DIR)/pnut-awk.awk -- $(BUILD_OPT_EXE) pnut.c > $(BUILD_DIR)/pnut-exe-bootstrapped.awk
-	@if ! diff $(BUILD_DIR)/pnut-exe.awk $(BUILD_DIR)/pnut-exe-bootstrapped.awk >/dev/null 2>&1; then \
+	$(TIMEC) $(BOOTSTRAP_AWK) -f $(BUILD_DIR)/pnut-awk.awk -- $(BUILD_OPT_EXE) pnut.c > $(BUILD_DIR)/$@-out.awk
+	@if ! diff $(BUILD_DIR)/pnut-exe.awk $(BUILD_DIR)/$@-out.awk >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap scripts differ"; \
 		exit 1; \
 	fi
@@ -354,8 +354,8 @@ bootstrap-pnut-exe-from-pnut-awk: pnut-awk.awk pnut-exe.awk
 # Bootstrap pnut-exe from pnut-exe.sh
 bootstrap-pnut-exe-from-shell: pnut-exe.sh pnut-exe-bootstrapped
 	@echo "Bootstrapping pnut-exe from pnut-exe.sh..."
-	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-exe.sh $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe-bootstrapped-again
-	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/pnut-exe-bootstrapped-again >/dev/null 2>&1; then \
+	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-exe.sh $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/$@-out
+	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/$@-out >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap executables differ"; \
 		exit 1; \
 	fi
@@ -364,8 +364,8 @@ bootstrap-pnut-exe-from-shell: pnut-exe.sh pnut-exe-bootstrapped
 # Bootstrap pnut-exe from pnut-exe.awk
 bootstrap-pnut-exe-from-awk: pnut-exe.awk pnut-exe-bootstrapped
 	@echo "Bootstrapping pnut-exe from pnut-exe.awk..."
-	$(TIMEC) $(BOOTSTRAP_AWK) -f $(BUILD_DIR)/pnut-exe.awk -- $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe-bootstrapped-again
-	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/pnut-exe-bootstrapped-again >/dev/null 2>&1; then \
+	$(TIMEC) $(BOOTSTRAP_AWK) -f $(BUILD_DIR)/pnut-exe.awk -- $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/$@-out
+	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/$@-out >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap executables differ"; \
 		exit 1; \
 	fi
@@ -379,12 +379,13 @@ bootstrap-pnut-exe-from-min:
 	@if [ "$(MINIMAL)" != "0" ]; then echo "Error: This target selects MINIMAL itself. Run without MINIMAL=1."; exit 1; fi
 	@echo "Bootstrapping pnut-exe (complete) from pnut-exe (min)..."
 	$(MAKE) pnut-exe MINIMAL=1
-	cp $(BUILD_DIR)/pnut-exe $(BUILD_DIR)/pnut-exe-min
+	cp $(BUILD_DIR)/pnut-exe $(BUILD_DIR)/$@-compiler
 	$(MAKE) pnut-exe-bootstrapped MINIMAL=0
-	@$(RM) $(BUILD_DIR)/pnut-exe-from-min $(BUILD_DIR)/pnut-exe-from-min-again # MacOS behaves differently if the files exist
-	$(TIMEC) $(BUILD_DIR)/pnut-exe-min $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe-from-min
-	$(TIMEC) $(BUILD_DIR)/pnut-exe-from-min $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe-from-min-again
-	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/pnut-exe-from-min-again >/dev/null 2>&1; then \
+	@$(RM) $(BUILD_DIR)/$@-out $(BUILD_DIR)/$@-second # MacOS behaves differently if the files exist
+	$(TIMEC) $(BUILD_DIR)/$@-compiler $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/$@-out
+	@chmod +x $(BUILD_DIR)/$@-out
+	$(TIMEC) $(BUILD_DIR)/$@-out $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/$@-second
+	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/$@-second >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap executables differ"; \
 		exit 1; \
 	fi
@@ -392,8 +393,8 @@ bootstrap-pnut-exe-from-min:
 
 bootstrap-pnut-exe: pnut-exe-bootstrapped
 	@echo "Bootstrapping pnut-exe from pnut-exe..."
-	$(TIMEC) $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe-bootstrapped-again
-	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/pnut-exe-bootstrapped-again >/dev/null 2>&1; then \
+	$(TIMEC) $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/$@-out
+	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/$@-out >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap executables differ"; \
 		exit 1; \
 	fi
@@ -404,9 +405,9 @@ bootstrap-pnut-exe: pnut-exe-bootstrapped
 bootstrap-pnut-sh-from-annotations: pnut-sh.sh
 	@if [ "$(ANNOTATE_C_CODE)" != "1" ]; then echo "Error: This target requires ANNOTATE_C_CODE=1. Run: make $@ ANNOTATE_C_CODE=1"; exit 1; fi
 	@echo "Bootstrapping pnut-sh.sh from C annotations..."
-	$(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-sh.sh -C $(BUILD_DIR)/pnut-sh.sh > $(BUILD_DIR)/pnut-sh-extracted.c
-	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/pnut-sh-extracted.c > $(BUILD_DIR)/pnut-sh-from-annotations.sh
-	@if ! diff $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/pnut-sh-from-annotations.sh >/dev/null 2>&1; then \
+	$(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-sh.sh -C $(BUILD_DIR)/pnut-sh.sh > $(BUILD_DIR)/$@-extracted.c
+	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/$@-extracted.c > $(BUILD_DIR)/$@-out.sh
+	@if ! diff $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/$@-out.sh >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap scripts differ"; \
 		exit 1; \
 	fi
@@ -418,13 +419,13 @@ bootstrap-pnut-sh-from-annotations: pnut-sh.sh
 bootstrap-pnut-exe-from-annotations: pnut-exe.sh
 	@if [ "$(ANNOTATE_C_CODE)" != "1" ]; then echo "Error: This target requires ANNOTATE_C_CODE=1. Run: make $@ ANNOTATE_C_CODE=1"; exit 1; fi
 	@echo "Extracting C source from annotated pnut-exe.sh..."
-	$(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-exe.sh -C $(BUILD_DIR)/pnut-exe.sh > $(BUILD_DIR)/pnut-exe-extracted.c
+	$(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-exe.sh -C $(BUILD_DIR)/pnut-exe.sh > $(BUILD_DIR)/$@-extracted.c
 	@echo "Compiling extracted C to executable using pnut-exe.sh..."
-	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-exe.sh $(BUILD_OPT_EXE) $(BUILD_DIR)/pnut-exe-extracted.c -o $(BUILD_DIR)/pnut-exe-from-annotations
-	@chmod +x $(BUILD_DIR)/pnut-exe-from-annotations
+	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-exe.sh $(BUILD_OPT_EXE) $(BUILD_DIR)/$@-extracted.c -o $(BUILD_DIR)/$@-out
+	@chmod +x $(BUILD_DIR)/$@-out
 	@echo "Recompiling with itself to check fixed point..."
-	$(TIMEC) $(BUILD_DIR)/pnut-exe-from-annotations $(BUILD_OPT_EXE) $(BUILD_DIR)/pnut-exe-extracted.c -o $(BUILD_DIR)/pnut-exe-from-annotations-again
-	@if ! diff $(BUILD_DIR)/pnut-exe-from-annotations $(BUILD_DIR)/pnut-exe-from-annotations-again >/dev/null 2>&1; then \
+	$(TIMEC) $(BUILD_DIR)/$@-out $(BUILD_OPT_EXE) $(BUILD_DIR)/$@-extracted.c -o $(BUILD_DIR)/$@-second
+	@if ! diff $(BUILD_DIR)/$@-out $(BUILD_DIR)/$@-second >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap executables differ"; \
 		exit 1; \
 	fi
@@ -434,10 +435,10 @@ bootstrap-pnut-exe-from-annotations: pnut-exe.sh
 # the bootstrapped pnut-sh.
 bootstrap-pnut-sh-with-pnut-exe: pnut-exe-bootstrapped pnut-sh.sh
 	@echo "Bootstrapping pnut-sh from pnut-exe..."
-	$(TIMEC) $(BUILD_DIR)/pnut-exe $(BUILD_OPT_SH) pnut.c -o $(BUILD_DIR)/pnut-sh-from-pnut-exe
-	@chmod +x $(BUILD_DIR)/pnut-sh-from-pnut-exe
-	$(BUILD_DIR)/pnut-sh-from-pnut-exe $(BUILD_OPT_SH) pnut.c > $(BUILD_DIR)/pnut-sh-from-pnut-exe-again.sh
-	@if ! diff $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/pnut-sh-from-pnut-exe-again.sh >/dev/null 2>&1; then \
+	$(TIMEC) $(BUILD_DIR)/pnut-exe $(BUILD_OPT_SH) pnut.c -o $(BUILD_DIR)/$@-out
+	@chmod +x $(BUILD_DIR)/$@-out
+	$(BUILD_DIR)/$@-out $(BUILD_OPT_SH) pnut.c > $(BUILD_DIR)/$@-second.sh
+	@if ! diff $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/$@-second.sh >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap scripts differ"; \
 		exit 1; \
 	fi
@@ -447,10 +448,10 @@ bootstrap-pnut-sh-with-pnut-exe: pnut-exe-bootstrapped pnut-sh.sh
 # from the bootstrapped pnut-awk.
 bootstrap-pnut-awk-with-pnut-exe: pnut-exe-bootstrapped pnut-awk.awk
 	@echo "Bootstrapping pnut-awk from pnut-exe..."
-	$(TIMEC) $(BUILD_DIR)/pnut-exe $(BUILD_OPT_AWK) pnut.c -o $(BUILD_DIR)/pnut-awk-from-pnut-exe
-	@chmod +x $(BUILD_DIR)/pnut-awk-from-pnut-exe
-	$(BUILD_DIR)/pnut-awk-from-pnut-exe $(BUILD_OPT_AWK) pnut.c > $(BUILD_DIR)/pnut-awk-from-pnut-exe-again.awk
-	@if ! diff $(BUILD_DIR)/pnut-awk.awk $(BUILD_DIR)/pnut-awk-from-pnut-exe-again.awk >/dev/null 2>&1; then \
+	$(TIMEC) $(BUILD_DIR)/pnut-exe $(BUILD_OPT_AWK) pnut.c -o $(BUILD_DIR)/$@-out
+	@chmod +x $(BUILD_DIR)/$@-out
+	$(BUILD_DIR)/$@-out $(BUILD_OPT_AWK) pnut.c > $(BUILD_DIR)/$@-second.awk
+	@if ! diff $(BUILD_DIR)/pnut-awk.awk $(BUILD_DIR)/$@-second.awk >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap scripts differ"; \
 		exit 1; \
 	fi
@@ -475,10 +476,10 @@ $(C4): $(C4_DIR)/c4.c | build
 
 bootstrap-pnut-exe-from-c4: build $(C4) pnut-exe-bootstrapped
 	@echo "Bootstrapping pnut-exe for $(TARGET) from c4..."
-	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_EXE) $(C4_COMPAT) > $(BUILD_DIR)/pnut-exe.c
-	$(TIMEC) $(C4) $(BUILD_DIR)/pnut-exe.c pnut.c $(BUILD_OPT_EXE) -o $(BUILD_DIR)/pnut-exe-by-c4
-	@chmod +x $(BUILD_DIR)/pnut-exe-by-c4
-	@if ! diff -q $(BUILD_DIR)/pnut-exe-by-c4 $(BUILD_DIR)/pnut-exe-bootstrapped >/dev/null 2>&1; then \
+	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_EXE) $(C4_COMPAT) > $(BUILD_DIR)/$@-cpped.c
+	$(TIMEC) $(C4) $(BUILD_DIR)/$@-cpped.c pnut.c $(BUILD_OPT_EXE) -o $(BUILD_DIR)/$@-out
+	@chmod +x $(BUILD_DIR)/$@-out
+	@if ! diff -q $(BUILD_DIR)/$@-out $(BUILD_DIR)/pnut-exe-bootstrapped >/dev/null 2>&1; then \
 		echo "FAILURE: pnut-exe compiled by c4 differs from the bootstrapped pnut-exe"; \
 		exit 1; \
 	fi
@@ -486,10 +487,10 @@ bootstrap-pnut-exe-from-c4: build $(C4) pnut-exe-bootstrapped
 
 bootstrap-pnut-sh-from-c4: build $(C4) pnut-sh.sh
 	@echo "Bootstrapping pnut-sh from c4..."
-	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_SH) $(C4_COMPAT) > $(BUILD_DIR)/pnut-sh.c
-	$(TIMEC) $(C4) $(BUILD_DIR)/pnut-sh.c pnut.c $(BUILD_OPT_SH) > $(BUILD_DIR)/pnut-sh-by-c4.sh
-	@chmod +x $(BUILD_DIR)/pnut-sh-by-c4.sh
-	@if ! diff -q $(BUILD_DIR)/pnut-sh-by-c4.sh $(BUILD_DIR)/pnut-sh.sh >/dev/null 2>&1; then \
+	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_SH) $(C4_COMPAT) > $(BUILD_DIR)/$@-cpped.c
+	$(TIMEC) $(C4) $(BUILD_DIR)/$@-cpped.c pnut.c $(BUILD_OPT_SH) > $(BUILD_DIR)/$@-out.sh
+	@chmod +x $(BUILD_DIR)/$@-out.sh
+	@if ! diff -q $(BUILD_DIR)/$@-out.sh $(BUILD_DIR)/pnut-sh.sh >/dev/null 2>&1; then \
 		echo "FAILURE: pnut-sh generated by c4 differs from pnut-sh.sh"; \
 		exit 1; \
 	fi
@@ -497,10 +498,10 @@ bootstrap-pnut-sh-from-c4: build $(C4) pnut-sh.sh
 
 bootstrap-pnut-awk-from-c4: build $(C4) pnut-awk.awk
 	@echo "Bootstrapping pnut-awk from c4..."
-	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_AWK) $(C4_COMPAT) > $(BUILD_DIR)/pnut-awk.c
-	$(TIMEC) $(C4) $(BUILD_DIR)/pnut-awk.c pnut.c $(BUILD_OPT_AWK) > $(BUILD_DIR)/pnut-awk-by-c4.awk
-	@chmod +x $(BUILD_DIR)/pnut-awk-by-c4.awk
-	@if ! diff -q $(BUILD_DIR)/pnut-awk-by-c4.awk $(BUILD_DIR)/pnut-awk.awk >/dev/null 2>&1; then \
+	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_AWK) $(C4_COMPAT) > $(BUILD_DIR)/$@-cpped.c
+	$(TIMEC) $(C4) $(BUILD_DIR)/$@-cpped.c pnut.c $(BUILD_OPT_AWK) > $(BUILD_DIR)/$@-out.awk
+	@chmod +x $(BUILD_DIR)/$@-out.awk
+	@if ! diff -q $(BUILD_DIR)/$@-out.awk $(BUILD_DIR)/pnut-awk.awk >/dev/null 2>&1; then \
 		echo "FAILURE: pnut-awk generated by c4 differs from pnut-awk.awk"; \
 		exit 1; \
 	fi
