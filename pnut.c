@@ -406,8 +406,14 @@
 #define O_TRUNC  00
 #else
 #define O_WRONLY 01
+// Darwin open(2) flag values: https://github.com/apple/darwin-xnu/blob/main/bsd/sys/fcntl.h
+#ifdef PNUT_X86_64_MAC
+#define O_CREAT  0x200
+#define O_TRUNC  0x400
+#else
 #define O_CREAT  0100
 #define O_TRUNC  01000
+#endif
 #endif
 
 #endif // PNUT_CC
