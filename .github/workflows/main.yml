@@ -859,8 +859,10 @@ jobs:
            , bootstrap-pnut-sh-awk-with-pnut-exe
            , bootstrap-bash-2_05a
            , bootstrap-pnut-exe-on-scavenged-shell
+           , tcc-bootstrap
            , pnut-variants-run
-          #  , compile-with-M2-Planet
+           , compile-with-C4
+           , compile-with-M2-Planet
            , bootstrap-from-annotations
            ]
 
