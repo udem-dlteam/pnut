@@ -386,7 +386,6 @@ bootstrap-pnut-exe-from-min:
 
 bootstrap-pnut-exe: pnut-exe-bootstrapped
 	@echo "Bootstrapping pnut-exe from pnut-exe..."
-	@$(RM) $(BUILD_DIR)/pnut-exe-bootstrapped-again # MacOS behaves differently if the file exists
 	$(TIMEC) $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe-bootstrapped-again
 	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/pnut-exe-bootstrapped-again >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap executables differ"; \
@@ -415,11 +414,9 @@ bootstrap-pnut-exe-from-annotations: pnut-exe.sh
 	@echo "Extracting C source from annotated pnut-exe.sh..."
 	$(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-exe.sh -C $(BUILD_DIR)/pnut-exe.sh > $(BUILD_DIR)/pnut-exe-extracted.c
 	@echo "Compiling extracted C to executable using pnut-exe.sh..."
-	@$(RM) $(BUILD_DIR)/pnut-exe-from-annotations
 	$(TIMEC) $(BOOTSTRAP_SHELL) $(BUILD_DIR)/pnut-exe.sh $(BUILD_OPT_EXE) $(BUILD_DIR)/pnut-exe-extracted.c -o $(BUILD_DIR)/pnut-exe-from-annotations
 	@chmod +x $(BUILD_DIR)/pnut-exe-from-annotations
 	@echo "Recompiling with itself to check fixed point..."
-	@$(RM) $(BUILD_DIR)/pnut-exe-from-annotations-again
 	$(TIMEC) $(BUILD_DIR)/pnut-exe-from-annotations $(BUILD_OPT_EXE) $(BUILD_DIR)/pnut-exe-extracted.c -o $(BUILD_DIR)/pnut-exe-from-annotations-again
 	@if ! diff $(BUILD_DIR)/pnut-exe-from-annotations $(BUILD_DIR)/pnut-exe-from-annotations-again >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap executables differ"; \
@@ -431,7 +428,6 @@ bootstrap-pnut-exe-from-annotations: pnut-exe.sh
 # the bootstrapped pnut-sh.
 bootstrap-pnut-sh-with-pnut-exe: pnut-exe-bootstrapped pnut-sh.sh
 	@echo "Bootstrapping pnut-sh from pnut-exe..."
-	@$(RM) $(BUILD_DIR)/pnut-sh-from-pnut-exe # MacOS behaves differently if the file exists
 	$(TIMEC) $(BUILD_DIR)/pnut-exe $(BUILD_OPT_SH) pnut.c -o $(BUILD_DIR)/pnut-sh-from-pnut-exe
 	@chmod +x $(BUILD_DIR)/pnut-sh-from-pnut-exe
 	$(BUILD_DIR)/pnut-sh-from-pnut-exe $(BUILD_OPT_SH) pnut.c > $(BUILD_DIR)/pnut-sh-from-pnut-exe-again.sh
@@ -445,7 +441,6 @@ bootstrap-pnut-sh-with-pnut-exe: pnut-exe-bootstrapped pnut-sh.sh
 # the bootstrapped pnut-sh.
 bootstrap-pnut-awk-with-pnut-exe: pnut-exe-bootstrapped pnut-awk.awk
 	@echo "Bootstrapping pnut-awk from pnut-exe..."
-	@$(RM) $(BUILD_DIR)/pnut-awk-from-pnut-exe # MacOS behaves differently if the file exists
 	$(TIMEC) $(BUILD_DIR)/pnut-exe $(BUILD_OPT_AWK) pnut.c -o $(BUILD_DIR)/pnut-awk-from-pnut-exe
 	@chmod +x $(BUILD_DIR)/pnut-awk-from-pnut-exe
 	$(BUILD_DIR)/pnut-awk-from-pnut-exe $(BUILD_OPT_AWK) pnut.c > $(BUILD_DIR)/pnut-awk-from-pnut-exe-again.awk
@@ -475,7 +470,6 @@ $(C4): $(C4_DIR)/c4.c | build
 bootstrap-pnut-exe-from-c4: build $(C4) pnut-exe-bootstrapped
 	@echo "Bootstrapping pnut-exe for $(TARGET) from c4..."
 	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_EXE) $(C4_COMPAT) > $(BUILD_DIR)/pnut-exe.c
-	@$(RM) $(BUILD_DIR)/pnut-exe-by-c4 # pnut leaves the tail of a preexisting output file
 	$(TIMEC) $(C4) $(BUILD_DIR)/pnut-exe.c pnut.c $(BUILD_OPT_EXE) -o $(BUILD_DIR)/pnut-exe-by-c4
 	@chmod +x $(BUILD_DIR)/pnut-exe-by-c4
 	@if ! diff -q $(BUILD_DIR)/pnut-exe-by-c4 $(BUILD_DIR)/pnut-exe-bootstrapped >/dev/null 2>&1; then \
