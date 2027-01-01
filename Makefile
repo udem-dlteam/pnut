@@ -101,7 +101,7 @@ C4         = $(BUILD_DIR)/c4
 # Options for the cpp.c pass: c4 has no preprocessor of its own, and so the
 # preprocessing must be done by a separate tool that is compatible with c4.
 # Options:
-# -	DPNUT_CC: define PNUT_CC to enable pnut-specific features in c4
+# - PNUT_CC: define PNUT_CC to enable pnut-specific features in c4
 # - NO_CONST_SUPPORT: remove const type specifier
 # - PUTCHAR_WITH_PRINTF: use printf instead of putchar
 # - NO_SUPPORT_TENTATIVE_DECLS: remove tentative declarations
@@ -320,7 +320,7 @@ bootstrap-pnut-sh: pnut-sh.sh
 	fi
 	@echo "Success!"
 
-# Bootstrap pnut-sh with pnut-sh.sh (obtained using $(CC)).
+# Bootstrap pnut-awk.awk with pnut-awk.awk (obtained using $(CC)).
 bootstrap-pnut-awk: pnut-awk.awk
 	@echo "Bootstrapping pnut-awk.awk from pnut-awk.awk..."
 	$(TIMEC) $(BOOTSTRAP_AWK) -f $(BUILD_DIR)/pnut-awk.awk -- $(BUILD_OPT_AWK) pnut.c > $(BUILD_DIR)/pnut-awk-bootstrapped.awk
@@ -340,7 +340,7 @@ bootstrap-pnut-exe-from-pnut-shell: pnut-sh.sh pnut-exe.sh
 	fi
 	@echo "Success!"
 
-# Bootstrap pnut-exe.awk with pnut-sh.awk (obtained using $(CC)).
+# Bootstrap pnut-exe.awk with pnut-awk.awk (obtained using $(CC)).
 bootstrap-pnut-exe-from-pnut-awk: pnut-awk.awk pnut-exe.awk
 	@echo "Bootstrapping pnut-exe.awk from pnut-awk.awk..."
 	$(TIMEC) $(BOOTSTRAP_AWK) -f $(BUILD_DIR)/pnut-awk.awk -- $(BUILD_OPT_EXE) pnut.c > $(BUILD_DIR)/pnut-exe-bootstrapped.awk
@@ -442,8 +442,8 @@ bootstrap-pnut-sh-with-pnut-exe: pnut-exe-bootstrapped pnut-sh.sh
 	fi
 	@echo "Success!"
 
-# For completeness, bootstrap pnut-sh from pnut-exe, then recompile pnut-sh from
-# the bootstrapped pnut-sh.
+# For completeness, bootstrap pnut-awk from pnut-exe, then recompile pnut-awk
+# from the bootstrapped pnut-awk.
 bootstrap-pnut-awk-with-pnut-exe: pnut-exe-bootstrapped pnut-awk.awk
 	@echo "Bootstrapping pnut-awk from pnut-exe..."
 	$(TIMEC) $(BUILD_DIR)/pnut-exe $(BUILD_OPT_AWK) pnut.c -o $(BUILD_DIR)/pnut-awk-from-pnut-exe
