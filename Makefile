@@ -19,11 +19,14 @@
   bootstrap-pnut-sh-from-annotations bootstrap-pnut-exe-from-annotations \
 	bootstrap-pnut-exe-from-c4 bootstrap-pnut-sh-from-c4 bootstrap-pnut-awk-from-c4
 
-BUILD_DIR = build
+BUILD_DIR ?= build
 DESTDIR ?=
 PREFIX ?= /usr/local
 INSTALL_DIR = $(DESTDIR)$(PREFIX)/bin
 export LC_ALL=C
+
+# Always create the build directory when Make is invoked.
+$(shell mkdir -p $(BUILD_DIR))
 
 # PNUT_BUILD_OPT can be used to pass additional compilation flags to pnut
 ifeq ($(CFLAGS),)
@@ -158,10 +161,7 @@ BUILD_OPT_SH = -Dtarget_sh $(PNUT_BUILD_OPT) $(BOOTSTRAP_FLAGS)
 BUILD_OPT_AWK = -Dtarget_awk $(PNUT_BUILD_OPT) $(BOOTSTRAP_FLAGS)
 BUILD_OPT_EXE += $(PNUT_BUILD_OPT) $(BOOTSTRAP_FLAGS)
 
-build:
-	@mkdir -p $(BUILD_DIR)
-
-pnut-sh: build pnut.c sh.c sh-runtime.c
+pnut-sh: pnut.c sh.c sh-runtime.c
 	$(CC) $(CFLAGS) $(BUILD_OPT_SH) pnut.c -o $(BUILD_DIR)/pnut-sh
 
 pnut-sh.sh: pnut-sh
@@ -173,7 +173,7 @@ pnut-sh-bootstrapped.sh: pnut-sh.sh
 	@chmod +x $(BUILD_DIR)/pnut-sh-bootstrapped.sh
 	diff $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/pnut-sh-bootstrapped.sh
 
-pnut-awk: build pnut.c awk.c
+pnut-awk: pnut.c awk.c
 	$(CC) $(CFLAGS) $(BUILD_OPT_AWK) pnut.c -o $(BUILD_DIR)/pnut-awk
 
 pnut-awk.awk: pnut-awk
@@ -185,7 +185,7 @@ pnut-awk-bootstrapped.awk: pnut-awk.awk
 	@chmod +x $(BUILD_DIR)/pnut-awk-bootstrapped.awk
 	diff $(BUILD_DIR)/pnut-awk.awk $(BUILD_DIR)/pnut-awk-bootstrapped.awk
 
-pnut-exe: build pnut.c x86.c exe.c elf.c mach-o.c
+pnut-exe: pnut.c x86.c exe.c elf.c mach-o.c
 	$(CC) $(CFLAGS) $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe
 
 pnut-exe.sh: pnut-sh pnut.c x86.c exe.c elf.c mach-o.c
@@ -245,8 +245,11 @@ uninstall:
 	$(RM) $(INSTALL_DIR)/pnut-exe.awk
 
 # Remove generated test and build artifacts.
+# Recreates $(BUILD_DIR) so that `make clean other_target` don't fail because
+# missing $(BUILD_DIR) directory.
 clean:
 	$(RM) -r $(BUILD_DIR)
+	@mkdir -p $(BUILD_DIR)
 	$(RM) kit/bintools.c
 	find tests -type f \( -name '*.exe' -o -name '*.sh' -o -name '*.awk' -o -name '*.err' -o -name '*.output' -o -name '*-gcc' \) -exec $(RM) {} +
 
@@ -471,10 +474,10 @@ $(C4_DIR)/c4.c:
 	echo "  git submodule update --init kit/bootstrap-C4"; \
 	exit 1
 
-$(C4): $(C4_DIR)/c4.c | build
+$(C4): $(C4_DIR)/c4.c
 	$(CC) -w -o $(C4) $(C4_DIR)/c4.c
 
-bootstrap-pnut-exe-from-c4: build $(C4) pnut-exe-bootstrapped
+bootstrap-pnut-exe-from-c4: $(C4) pnut-exe-bootstrapped
 	@echo "Bootstrapping pnut-exe for $(TARGET) from c4..."
 	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_EXE) $(C4_COMPAT) > $(BUILD_DIR)/$@-cpped.c
 	$(TIMEC) $(C4) $(BUILD_DIR)/$@-cpped.c pnut.c $(BUILD_OPT_EXE) -o $(BUILD_DIR)/$@-out
@@ -485,7 +488,7 @@ bootstrap-pnut-exe-from-c4: build $(C4) pnut-exe-bootstrapped
 	fi
 	@echo "Success!"
 
-bootstrap-pnut-sh-from-c4: build $(C4) pnut-sh.sh
+bootstrap-pnut-sh-from-c4: $(C4) pnut-sh.sh
 	@echo "Bootstrapping pnut-sh from c4..."
 	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_SH) $(C4_COMPAT) > $(BUILD_DIR)/$@-cpped.c
 	$(TIMEC) $(C4) $(BUILD_DIR)/$@-cpped.c pnut.c $(BUILD_OPT_SH) > $(BUILD_DIR)/$@-out.sh
@@ -496,7 +499,7 @@ bootstrap-pnut-sh-from-c4: build $(C4) pnut-sh.sh
 	fi
 	@echo "Success!"
 
-bootstrap-pnut-awk-from-c4: build $(C4) pnut-awk.awk
+bootstrap-pnut-awk-from-c4: $(C4) pnut-awk.awk
 	@echo "Bootstrapping pnut-awk from c4..."
 	$(TIMEC) $(C4) $(C4_DIR)/cpp.c pnut.c $(BUILD_OPT_AWK) $(C4_COMPAT) > $(BUILD_DIR)/$@-cpped.c
 	$(TIMEC) $(C4) $(BUILD_DIR)/$@-cpped.c pnut.c $(BUILD_OPT_AWK) > $(BUILD_DIR)/$@-out.awk
