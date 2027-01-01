@@ -17,6 +17,9 @@
 	bootstrap-pnut-exe-from-c4 bootstrap-pnut-sh-from-c4 bootstrap-pnut-awk-from-c4
 
 BUILD_DIR = build
+DESTDIR ?=
+PREFIX ?= /usr/local
+INSTALL_DIR = $(DESTDIR)$(PREFIX)/bin
 export LC_ALL=C
 
 # PNUT_BUILD_OPT can be used to pass additional compilation flags to pnut
@@ -216,24 +219,29 @@ kit/bintools.c:
 	./utils/process-includes.sh kit/bintools/bintools-base.c > kit/bintools.c
 
 install: pnut-sh pnut-sh.sh
-	cp $(BUILD_DIR)/pnut-sh $(DESTDIR)$(PREFIX)/bin/pnut
-	cp $(BUILD_DIR)/pnut-sh.sh $(DESTDIR)$(PREFIX)/bin/pnut-sh.sh
+	@mkdir -p $(INSTALL_DIR)
+	cp $(BUILD_DIR)/pnut-sh $(INSTALL_DIR)/pnut
+	cp $(BUILD_DIR)/pnut-sh.sh $(INSTALL_DIR)/pnut-sh.sh
 
 install-pnut-awk: pnut-awk pnut-awk.awk
-	cp $(BUILD_DIR)/pnut-awk $(DESTDIR)$(PREFIX)/bin/pnut-awk
-	cp $(BUILD_DIR)/pnut-awk.awk $(DESTDIR)$(PREFIX)/bin/pnut-awk.awk
+	@mkdir -p $(INSTALL_DIR)
+	cp $(BUILD_DIR)/pnut-awk $(INSTALL_DIR)/pnut-awk
+	cp $(BUILD_DIR)/pnut-awk.awk $(INSTALL_DIR)/pnut-awk.awk
 
 install-pnut-exe: pnut-exe pnut-exe.sh pnut-exe.awk
-	cp $(BUILD_DIR)/pnut-exe $(DESTDIR)$(PREFIX)/bin/pnut-exe
-	cp $(BUILD_DIR)/pnut-exe.sh $(DESTDIR)$(PREFIX)/bin/pnut-exe.sh
-	cp $(BUILD_DIR)/pnut-exe.awk $(DESTDIR)$(PREFIX)/bin/pnut-exe.awk
+	@mkdir -p $(INSTALL_DIR)
+	cp $(BUILD_DIR)/pnut-exe $(INSTALL_DIR)/pnut-exe
+	cp $(BUILD_DIR)/pnut-exe.sh $(INSTALL_DIR)/pnut-exe.sh
+	cp $(BUILD_DIR)/pnut-exe.awk $(INSTALL_DIR)/pnut-exe.awk
 
 uninstall:
-	$(RM) $(DESTDIR)$(PREFIX)/bin/pnut
-	$(RM) $(DESTDIR)$(PREFIX)/bin/pnut-sh.sh
-	$(RM) $(DESTDIR)$(PREFIX)/bin/pnut-exe
-	$(RM) $(DESTDIR)$(PREFIX)/bin/pnut-exe.sh
-	$(RM) $(DESTDIR)$(PREFIX)/bin/pnut-exe.awk
+	$(RM) $(INSTALL_DIR)/pnut
+	$(RM) $(INSTALL_DIR)/pnut-sh.sh
+	$(RM) $(INSTALL_DIR)/pnut-awk
+	$(RM) $(INSTALL_DIR)/pnut-awk.awk
+	$(RM) $(INSTALL_DIR)/pnut-exe
+	$(RM) $(INSTALL_DIR)/pnut-exe.sh
+	$(RM) $(INSTALL_DIR)/pnut-exe.awk
 
 clean:
 	$(RM) -r $(BUILD_DIR)
