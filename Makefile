@@ -381,14 +381,12 @@ bootstrap-pnut-exe-from-awk: pnut-exe.awk pnut-exe-bootstrapped
 bootstrap-pnut-exe-from-min:
 	@if [ "$(MINIMAL)" != "0" ]; then echo "Error: This target selects MINIMAL itself. Run without MINIMAL=1."; exit 1; fi
 	@echo "Bootstrapping pnut-exe (complete) from pnut-exe (min)..."
-	$(MAKE) pnut-exe MINIMAL=1
-	cp $(BUILD_DIR)/pnut-exe $(BUILD_DIR)/$@-compiler
-	$(MAKE) pnut-exe-bootstrapped MINIMAL=0
-	@$(RM) $(BUILD_DIR)/$@-out $(BUILD_DIR)/$@-second # MacOS behaves differently if the files exist
-	$(TIMEC) $(BUILD_DIR)/$@-compiler $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/$@-out
-	@chmod +x $(BUILD_DIR)/$@-out
-	$(TIMEC) $(BUILD_DIR)/$@-out $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/$@-second
-	@if ! diff $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_DIR)/$@-second >/dev/null 2>&1; then \
+	$(MAKE) BUILD_DIR="$(BUILD_DIR)/$@/min" pnut-exe MINIMAL=1
+	$(MAKE) BUILD_DIR="$(BUILD_DIR)/$@/full" pnut-exe-bootstrapped MINIMAL=0
+	$(TIMEC) $(BUILD_DIR)/$@/min/pnut-exe $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/$@/out
+	@chmod +x $(BUILD_DIR)/$@/out
+	$(TIMEC) $(BUILD_DIR)/$@/out $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/$@/second
+	@if ! diff $(BUILD_DIR)/$@/full/pnut-exe-bootstrapped $(BUILD_DIR)/$@/second >/dev/null 2>&1; then \
 		echo "FAILURE: Bootstrap executables differ"; \
 		exit 1; \
 	fi
