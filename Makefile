@@ -1,6 +1,9 @@
 # Disable built-in suffix rules.
 .SUFFIXES:
 
+# Print the bootstrap documentation when no target is specified.
+.DEFAULT_GOAL := bootstrap-help
+
 .PHONY: \
 	pnut-sh pnut-sh.sh pnut-sh-bootstrapped.sh \
 	pnut-awk pnut-awk.awk pnut-awk-bootstrapped.awk \
@@ -271,7 +274,7 @@ pnut-artifact-arm:
 	docker build -t pnut-artifact-arm . --build-arg PNUT_SOURCE=clone --platform linux/arm64
 
 define BOOTSTRAP_HELP
-The following recipes perform parts of the complete pnut bootstrap process to
+The following targets perform parts of the complete pnut bootstrap process to
 allow each part to be tested individually. The **bootstrap test** is used to
 verify that the step output is functional enough to recompile and reproduce
 itself bit-for-bit. To speed up testing, the expected output of each step is
