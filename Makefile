@@ -243,13 +243,11 @@ uninstall:
 	$(RM) $(INSTALL_DIR)/pnut-exe.sh
 	$(RM) $(INSTALL_DIR)/pnut-exe.awk
 
+# Remove generated test and build artifacts.
 clean:
 	$(RM) -r $(BUILD_DIR)
-	# Recursively remove .exe files from the tests directory
-	find tests -name "*.exe" -exec $(RM) {} \;
-	find tests -name "*.sh" -exec $(RM) {} \;
-	find tests -name "*.err" -exec $(RM) {} \;
-	find tests -name "*.output" -exec $(RM) {} \;
+	$(RM) kit/bintools.c
+	find tests -type f \( -name '*.exe' -o -name '*.sh' -o -name '*.awk' -o -name '*.err' -o -name '*.output' -o -name '*-gcc' \) -exec $(RM) {} +
 
 test-sh:
 	./run-tests.sh "sh"
