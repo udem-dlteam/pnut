@@ -29,9 +29,7 @@ export LC_ALL=C
 $(shell mkdir -p $(BUILD_DIR))
 
 # PNUT_BUILD_OPT can be used to pass additional compilation flags to pnut
-ifeq ($(CFLAGS),)
-CFLAGS = -std=c99 -Wall
-endif
+CFLAGS ?= -std=c99 -Wall
 
 # Default: use 'env time -p' to measure time (set TIMEC= to disable timing)
 TIMEC ?= env time -p
