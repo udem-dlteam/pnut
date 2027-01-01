@@ -165,7 +165,7 @@ pnut-sh: build pnut.c sh.c sh-runtime.c
 	$(CC) $(CFLAGS) $(BUILD_OPT_SH) pnut.c -o $(BUILD_DIR)/pnut-sh
 
 pnut-sh.sh: pnut-sh
-	./$(BUILD_DIR)/pnut-sh $(BUILD_OPT_SH) pnut.c > $(BUILD_DIR)/pnut-sh.sh
+	$(BUILD_DIR)/pnut-sh $(BUILD_OPT_SH) pnut.c > $(BUILD_DIR)/pnut-sh.sh
 	@chmod +x $(BUILD_DIR)/pnut-sh.sh
 
 pnut-sh-bootstrapped.sh: pnut-sh.sh
@@ -177,7 +177,7 @@ pnut-awk: build pnut.c awk.c
 	$(CC) $(CFLAGS) $(BUILD_OPT_AWK) pnut.c -o $(BUILD_DIR)/pnut-awk
 
 pnut-awk.awk: pnut-awk
-	./$(BUILD_DIR)/pnut-awk $(BUILD_OPT_AWK) pnut.c > $(BUILD_DIR)/pnut-awk.awk
+	$(BUILD_DIR)/pnut-awk $(BUILD_OPT_AWK) pnut.c > $(BUILD_DIR)/pnut-awk.awk
 	@chmod +x $(BUILD_DIR)/pnut-awk.awk
 
 pnut-awk-bootstrapped.awk: pnut-awk.awk
@@ -189,11 +189,11 @@ pnut-exe: build pnut.c x86.c exe.c elf.c mach-o.c
 	$(CC) $(CFLAGS) $(BUILD_OPT_EXE) pnut.c -o $(BUILD_DIR)/pnut-exe
 
 pnut-exe.sh: pnut-sh pnut.c x86.c exe.c elf.c mach-o.c
-	./$(BUILD_DIR)/pnut-sh $(BUILD_OPT_EXE) pnut.c > $(BUILD_DIR)/pnut-exe.sh
+	$(BUILD_DIR)/pnut-sh $(BUILD_OPT_EXE) pnut.c > $(BUILD_DIR)/pnut-exe.sh
 	@chmod +x $(BUILD_DIR)/pnut-exe.sh
 
 pnut-exe.awk: pnut-awk pnut.c x86.c exe.c elf.c mach-o.c
-	./$(BUILD_DIR)/pnut-awk $(BUILD_OPT_EXE) pnut.c > $(BUILD_DIR)/pnut-exe.awk
+	$(BUILD_DIR)/pnut-awk $(BUILD_OPT_EXE) pnut.c > $(BUILD_DIR)/pnut-exe.awk
 	@chmod +x $(BUILD_DIR)/pnut-exe.awk
 
 pnut-exe-bootstrapped: pnut-exe
