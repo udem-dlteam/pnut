@@ -16,7 +16,7 @@
 	bootstrap-pnut-awk bootstrap-pnut-exe-from-pnut-awk bootstrap-pnut-exe-from-awk \
 	bootstrap-pnut-exe bootstrap-pnut-exe-from-min bootstrap-pnut-sh-with-pnut-exe \
 	bootstrap-pnut-awk-with-pnut-exe \
-  bootstrap-pnut-sh-from-annotations bootstrap-pnut-exe-from-annotations \
+	bootstrap-pnut-sh-from-annotations bootstrap-pnut-exe-from-annotations \
 	bootstrap-pnut-exe-from-c4 bootstrap-pnut-sh-from-c4 bootstrap-pnut-awk-from-c4
 
 BUILD_DIR ?= build
