@@ -5,6 +5,11 @@ on:
     branches:
       - '**'  # Matches all branches
 
+# Cancel previous runs if a new one is triggered
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
 # Pinning runner images. Keep this in sync with other workflows.
 env:
   CI_UBUNTU: &ci-ubuntu ubuntu-24.04
@@ -14,7 +19,10 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
 
       - name: Install gcc and clang
         run: |

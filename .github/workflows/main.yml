@@ -4,10 +4,12 @@ on:
   pull_request: # Should trigger on pull requests for all branches
     branches:
       - '**'  # Matches all branches
+  # Heavy/expensive jobs can also be started by hand from the Actions tab.
+  workflow_dispatch:
 
 # Cancel previous runs if a new one is triggered
 concurrency:
-  group: "${{ github.ref }}"
+  group: "${{ github.workflow }}-${{ github.ref }}"
   cancel-in-progress: true
 
 # Pinning runner images and toolchain versions.
@@ -23,7 +25,10 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: &checkout-with          # YAML anchor: reused by every other job
+          fetch-depth: 1              # shallow: fewer objects fetched per job
+          persist-credentials: false  # don't run steps with GitHub auth present
 
       - name: Install gcc and clang
         run: |
@@ -53,7 +58,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install gcc
         run: |
@@ -75,7 +81,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Check for trailing whitespace and tab characters
         run: |
@@ -104,7 +111,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install dependencies
         run: |
@@ -140,7 +148,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install dependencies
         run: |
@@ -167,7 +176,8 @@ jobs:
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install utils
         run: |
@@ -203,7 +213,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install ${{ matrix.shell }} shell
         run: |
@@ -239,7 +250,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install ${{ matrix.shell }} shell
         run: |
@@ -276,7 +288,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install AWK and dependencies
         run: |
@@ -313,7 +326,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install ${{ matrix.shell }} shell
         run: |
@@ -387,7 +401,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install AWK and dependencies
         run: |
@@ -435,7 +450,8 @@ jobs:
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install utils
         run: |
@@ -472,7 +488,8 @@ jobs:
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install dependencies
         run: |
@@ -497,7 +514,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Setup woody environment
         run: |
@@ -576,7 +594,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install dependencies
         run: |
@@ -622,9 +641,11 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
-        with:
-          submodules: recursive
+        uses: actions/checkout@v7
+        with: *checkout-with
+
+      - name: Fetch the c4 submodule (shallow)
+        run: git submodule update --init --depth 1 --recursive kit/bootstrap-C4
 
       - name: Install dependencies
         run: |
@@ -658,7 +679,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install ksh shell
         run: |
@@ -680,9 +702,11 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
-        with:
-          submodules: recursive
+        uses: actions/checkout@v7
+        with: *checkout-with
+
+      - name: Fetch the c4 submodule (shallow)
+        run: git submodule update --init --depth 1 --recursive kit/bootstrap-C4
 
       - name: Install gcc
         run: |
@@ -724,7 +748,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install gcc
         run: |
@@ -796,7 +821,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install shells
         run: |
@@ -833,8 +859,10 @@ jobs:
            , bootstrap-pnut-sh-awk-with-pnut-exe
            , bootstrap-bash-2_05a
            , bootstrap-pnut-exe-on-scavenged-shell
+           , tcc-bootstrap
            , pnut-variants-run
-          #  , compile-with-M2-Planet
+           , compile-with-C4
+           , compile-with-M2-Planet
            , bootstrap-from-annotations
            ]
 
