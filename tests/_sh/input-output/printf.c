@@ -70,4 +70,8 @@ void main() {
   printf("'%d %c %x %s'\n", 42, 'a', 42, "world");
   printf("'%10d %-.4c %x %.4s'\n", 42, 'a', 42, "world");
   printf("'%d %s %d'\n", 1, "mid", 2); // A string between two numbers
+
+  // A printf with no arguments must still process %% conversions.
+  printf("%%\n");
+  printf("100%%\n");
 }

@@ -1535,9 +1535,9 @@ text comp_fun_call_code(ast node, ast assign_to) {
 
 #ifdef SH_INLINE_PRINTF
   if (assign_to == 0) {
-    if (((name_id == PUTS_ID || name_id == PUTSTR_ID || name_id == PRINTF_ID)
+    if (((name_id == PUTS_ID || name_id == PUTSTR_ID)
         && (param = list_singleton(params)) != 0
-        && get_op(param) == STRING)) { // puts("..."), putstr("..."), printf("...")
+        && get_op(param) == STRING)) { // puts("..."), putstr("...")
       return printf_call(symbol_buf(get_val_(STRING, param)), 0, 0, true);
     } else if (name_id == PRINTF_ID && params != 0 && get_op(car(params)) == STRING) { // printf("...", ...)
       handle_printf_call(symbol_buf(get_val_(STRING, car(params))), tail(params));
