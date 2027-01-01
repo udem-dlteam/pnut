@@ -356,8 +356,15 @@ jobs:
           do_bootstrap() {
             one_pass=$1
             minimal=$2
-            make bootstrap-pnut-exe-from-pnut-shell EXE_ONE_PASS=$one_pass MINIMAL=$minimal
-            make bootstrap-pnut-exe-from-shell EXE_ONE_PASS=$one_pass MINIMAL=$minimal
+
+            # Execute targets in parallel to speed up the workflow. The commands
+            # don't write to the same file so they can be run in parallel.
+
+            echo "Bootstrapping pnut-exe with TARGET=$TARGET, BOOTSTRAP_SHELL=$BOOTSTRAP_SHELL, EXE_ONE_PASS=$one_pass, MINIMAL=$minimal (nproc: $(nproc))"
+            make -j --output-sync=target \
+              EXE_ONE_PASS=$one_pass MINIMAL=$minimal \
+              bootstrap-pnut-exe-from-pnut-shell \
+              bootstrap-pnut-exe-from-shell
           }
 
           case "${{ matrix.shell }}" in
@@ -419,8 +426,15 @@ jobs:
           do_bootstrap() {
             one_pass=$1
             minimal=$2
-            make bootstrap-pnut-exe-from-pnut-awk EXE_ONE_PASS=$one_pass MINIMAL=$minimal
-            make bootstrap-pnut-exe-from-awk EXE_ONE_PASS=$one_pass MINIMAL=$minimal
+
+            # Execute targets in parallel to speed up the workflow. The commands
+            # don't write to the same file so they can be run in parallel.
+
+            echo "Bootstrapping pnut-exe with TARGET=$TARGET, BOOTSTRAP_AWK=$BOOTSTRAP_AWK, EXE_ONE_PASS=$one_pass, MINIMAL=$minimal (nproc: $(nproc))"
+
+            make -j --output-sync=target \
+              bootstrap-pnut-exe-from-pnut-awk bootstrap-pnut-exe-from-awk \
+              EXE_ONE_PASS=$one_pass MINIMAL=$minimal
           }
 
           for awk_impl in gawk mawk; do
@@ -557,25 +571,24 @@ jobs:
             export EXE_ONE_PASS=1
             export CFLAGS=" " # Clear -std=c99 flag which is not supported by woody's gcc
 
-            # Run tests with bash 2.05a
+            # Run tests
             PNUT_OPTIONS='$COMPATIBILITY_OPTIONS' ./run-tests.sh sh --shell bash
 
-            # Run tests with bash 2.05a (fast)
+            # Run tests (fast)
             # Keeping the fast option on bash 2.05a because its very slow otherwise
             PNUT_OPTIONS='$COMPATIBILITY_OPTIONS' ./run-tests.sh sh --shell bash --fast
 
-            # Bootstrap pnut-exe with pnut-exe with bash 2.05a (fastest step)
+            # Bootstrap pnut-exe with pnut-exe (fastest step)
             make bootstrap-pnut-exe MINIMAL=1
             make bootstrap-pnut-exe MINIMAL=0
 
-            # Bootstrap pnut-sh.sh with bash 2.05a
-            make bootstrap-pnut-sh MINIMAL=1
+            # Execute targets in parallel to speed up the workflow. The commands
+            # don't write to the same file so they can be run in parallel.
 
-            # Bootstrap pnut-exe.sh with bash 2.05a
-            make bootstrap-pnut-exe-from-pnut-shell MINIMAL=1
-
-            # Bootstrap pnut-exe with bash 2.05a
-            make bootstrap-pnut-exe-from-shell MINIMAL=1
+            # Bootstrap pnut-sh.sh, pnut-exe.sh and pnut-exe in parallel
+            make -j \
+              bootstrap-pnut-sh bootstrap-pnut-exe-from-pnut-shell \
+              bootstrap-pnut-exe-from-shell MINIMAL=1
           EOF
 
   bootstrap-pnut-exe-on-scavenged-shell:
