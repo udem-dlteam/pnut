@@ -24,10 +24,8 @@ ifeq ($(CFLAGS),)
 	CFLAGS = -std=c99 -Wall
 endif
 
-# Default: use 'env time -p' to measure time
-ifeq ($(TIMEC),)
-	TIMEC = env time -p
-endif
+# Default: use 'env time -p' to measure time (set TIMEC= to disable timing)
+TIMEC ?= env time -p
 
 # Bootstrap targets with integrated options
 BOOTSTRAP_SHELL ?= /bin/sh
