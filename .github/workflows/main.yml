@@ -4,6 +4,8 @@ on:
   pull_request: # Should trigger on pull requests for all branches
     branches:
       - '**'  # Matches all branches
+  # Heavy/expensive jobs can also be started by hand from the Actions tab.
+  workflow_dispatch:
 
 # Cancel previous runs if a new one is triggered
 concurrency:
