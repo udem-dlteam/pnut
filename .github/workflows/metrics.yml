@@ -19,7 +19,10 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
 
       - name: Install gcc and clang
         run: |

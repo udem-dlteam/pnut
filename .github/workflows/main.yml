@@ -25,7 +25,10 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: &checkout-with          # YAML anchor: reused by every other job
+          fetch-depth: 1              # shallow: fewer objects fetched per job
+          persist-credentials: false  # don't run steps with GitHub auth present
 
       - name: Install gcc and clang
         run: |
@@ -55,7 +58,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install gcc
         run: |
@@ -77,7 +81,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Check for trailing whitespace and tab characters
         run: |
@@ -106,7 +111,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install dependencies
         run: |
@@ -142,7 +148,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install dependencies
         run: |
@@ -169,7 +176,8 @@ jobs:
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install utils
         run: |
@@ -205,7 +213,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install ${{ matrix.shell }} shell
         run: |
@@ -241,7 +250,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install ${{ matrix.shell }} shell
         run: |
@@ -278,7 +288,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install AWK and dependencies
         run: |
@@ -315,7 +326,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install ${{ matrix.shell }} shell
         run: |
@@ -389,7 +401,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install AWK and dependencies
         run: |
@@ -437,7 +450,8 @@ jobs:
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install utils
         run: |
@@ -474,7 +488,8 @@ jobs:
     runs-on: ${{ matrix.host }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install dependencies
         run: |
@@ -499,7 +514,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Setup woody environment
         run: |
@@ -578,7 +594,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install dependencies
         run: |
@@ -624,9 +641,11 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
-        with:
-          submodules: recursive
+        uses: actions/checkout@v7
+        with: *checkout-with
+
+      - name: Fetch the c4 submodule (shallow)
+        run: git submodule update --init --depth 1 --recursive kit/bootstrap-C4
 
       - name: Install dependencies
         run: |
@@ -660,7 +679,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install ksh shell
         run: |
@@ -682,9 +702,11 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
-        with:
-          submodules: recursive
+        uses: actions/checkout@v7
+        with: *checkout-with
+
+      - name: Fetch the c4 submodule (shallow)
+        run: git submodule update --init --depth 1 --recursive kit/bootstrap-C4
 
       - name: Install gcc
         run: |
@@ -726,7 +748,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install gcc
         run: |
@@ -798,7 +821,8 @@ jobs:
     runs-on: *ci-ubuntu
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+        with: *checkout-with
 
       - name: Install shells
         run: |
