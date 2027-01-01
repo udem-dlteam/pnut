@@ -1,0 +1,1 @@
+tests/_all/enum-tests/invalid-constant-cast.c:4:22: Syntax error: unsupported operator in constant expression
