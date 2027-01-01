@@ -586,7 +586,6 @@ jobs:
             # don't write to the same file so they can be run in parallel.
 
             # Bootstrap pnut-sh.sh, pnut-exe.sh and pnut-exe in parallel
-            echo "CPUs: \$(nproc)"
             make -j \
               bootstrap-pnut-sh bootstrap-pnut-exe-from-pnut-shell \
               bootstrap-pnut-exe-from-shell MINIMAL=1
