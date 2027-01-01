@@ -6,12 +6,13 @@
 	pnut-awk pnut-awk.awk pnut-awk-bootstrapped.awk \
 	pnut-exe pnut-exe.sh pnut-exe.awk pnut-exe-bootstrapped \
 	install install-pnut-awk install-pnut-exe \
-	uninstall clean \
+	uninstall clean check-no-eval \
 	test-sh test-awk test-i386-linux test-x86_64-linux test-x86_64-mac \
 	pnut-artifact-x86 pnut-artifact-arm \
-	bootstrap-pnut-sh bootstrap-pnut-exe-from-pnut-shell bootstrap-pnut-exe-from-shell \
+	bootstrap-help bootstrap-pnut-sh bootstrap-pnut-exe-from-pnut-shell bootstrap-pnut-exe-from-shell \
 	bootstrap-pnut-awk bootstrap-pnut-exe-from-pnut-awk bootstrap-pnut-exe-from-awk \
 	bootstrap-pnut-exe bootstrap-pnut-exe-from-min bootstrap-pnut-sh-with-pnut-exe \
+	bootstrap-pnut-awk-with-pnut-exe \
   bootstrap-pnut-sh-from-annotations bootstrap-pnut-exe-from-annotations \
 	bootstrap-pnut-exe-from-c4 bootstrap-pnut-sh-from-c4 bootstrap-pnut-awk-from-c4
 
