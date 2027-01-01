@@ -214,8 +214,8 @@ check-no-eval: $(NO_EVAL_TARGETS)
 	fi
 	@echo "Success: no 'eval' in generated .sh/.awk files"
 
-kit/bintools.c:
-	./utils/process-includes.sh kit/bintools/bintools-base.c > kit/bintools.c
+kit/bintools.c: utils/process-includes.sh $(wildcard kit/bintools/*.c kit/bintools/*.h)
+	./utils/process-includes.sh kit/bintools/bintools-base.c > $@
 
 install: pnut-sh pnut-sh.sh
 	@mkdir -p $(INSTALL_DIR)
