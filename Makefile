@@ -434,7 +434,7 @@ bootstrap-pnut-exe-from-annotations: pnut-exe.sh
 # the bootstrapped pnut-sh.
 bootstrap-pnut-sh-with-pnut-exe: pnut-exe-bootstrapped pnut-sh.sh
 	@echo "Bootstrapping pnut-sh from pnut-exe..."
-	$(TIMEC) $(BUILD_DIR)/pnut-exe $(BUILD_OPT_SH) pnut.c -o $(BUILD_DIR)/$@-out
+	$(TIMEC) $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_OPT_SH) pnut.c -o $(BUILD_DIR)/$@-out
 	@chmod +x $(BUILD_DIR)/$@-out
 	$(BUILD_DIR)/$@-out $(BUILD_OPT_SH) pnut.c > $(BUILD_DIR)/$@-second.sh
 	@if ! diff $(BUILD_DIR)/pnut-sh.sh $(BUILD_DIR)/$@-second.sh >/dev/null 2>&1; then \
@@ -447,7 +447,7 @@ bootstrap-pnut-sh-with-pnut-exe: pnut-exe-bootstrapped pnut-sh.sh
 # from the bootstrapped pnut-awk.
 bootstrap-pnut-awk-with-pnut-exe: pnut-exe-bootstrapped pnut-awk.awk
 	@echo "Bootstrapping pnut-awk from pnut-exe..."
-	$(TIMEC) $(BUILD_DIR)/pnut-exe $(BUILD_OPT_AWK) pnut.c -o $(BUILD_DIR)/$@-out
+	$(TIMEC) $(BUILD_DIR)/pnut-exe-bootstrapped $(BUILD_OPT_AWK) pnut.c -o $(BUILD_DIR)/$@-out
 	@chmod +x $(BUILD_DIR)/$@-out
 	$(BUILD_DIR)/$@-out $(BUILD_OPT_AWK) pnut.c > $(BUILD_DIR)/$@-second.awk
 	@if ! diff $(BUILD_DIR)/pnut-awk.awk $(BUILD_DIR)/$@-second.awk >/dev/null 2>&1; then \
